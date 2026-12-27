@@ -1,0 +1,3896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Happy New Year To My Lovely Sister (Armina Apu) — 3D Rose & Surprise Garden</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Playfair Display, Great Vibes, JetBrains Mono & Multilingual Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Serif+KR:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <!-- GSAP 3.12.5 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Three.js ESM Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #000000;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior: none;
+      user-select: none;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', 'Noto Serif KR', 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+
+    /* Subtle dark atmospheric vignette so centered text stays effortless to read */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.0) 35%, rgba(0, 0, 0, 0.62) 100%);
+      transition: opacity 0.8s ease;
+    }
+
+    .glass-panel {
+      background: rgba(12, 8, 12, 0.56);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 175, 195, 0.18);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-pill {
+      background: rgba(14, 10, 14, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 180, 200, 0.18);
+      transition: all 0.25s ease;
+    }
+
+    .glass-pill:hover {
+      background: rgba(34, 16, 24, 0.78);
+      border-color: rgba(255, 120, 150, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .angle-pill {
+      background: rgba(14, 11, 16, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(248, 250, 252, 0.85);
+      transition: all 0.22s ease;
+    }
+
+    .angle-pill:hover {
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #ffffff;
+      background: rgba(45, 16, 28, 0.78);
+    }
+
+    .angle-pill.active {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.85), rgba(159, 18, 57, 0.9));
+      border-color: rgba(253, 164, 175, 0.7);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(225, 29, 72, 0.45);
+    }
+
+    .btn-primary-glow {
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 55%, #9f1239 100%);
+      border: 1px solid rgba(253, 164, 175, 0.45);
+      box-shadow: 0 8px 28px rgba(225, 29, 72, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-primary-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(244, 63, 94, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      filter: brightness(1.07);
+    }
+
+    .btn-primary-glow:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-garden-glow {
+      background: linear-gradient(135deg, #f59e0b 0%, #ec4899 55%, #7c3aed 100%);
+      border: 1px solid rgba(254, 240, 138, 0.5);
+      box-shadow: 0 10px 32px rgba(236, 72, 153, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-garden-glow:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 40px rgba(245, 158, 11, 0.55);
+      filter: brightness(1.08);
+    }
+
+    .btn-lantern-glow {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #b45309 100%);
+      border: 1px solid rgba(254, 240, 138, 0.6);
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-lantern-glow:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 34px rgba(251, 146, 60, 0.62);
+      filter: brightness(1.08);
+    }
+
+    #lantern-wish-input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Slide Cards */
+    .wish-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5rem 1rem 5.5rem 1rem;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .wish-slide.active {
+      opacity: 1;
+      pointer-events: none;
+      visibility: visible;
+    }
+
+    .wish-slide.active .glass-panel {
+      pointer-events: auto;
+      max-height: calc(100dvh - 10rem);
+      overflow-y: auto;
+    }
+
+    .wish-slide.exiting {
+      visibility: visible;
+      pointer-events: none;
+    }
+
+    .slide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.28);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .slide-dot.active {
+      width: 26px;
+      background: linear-gradient(90deg, #fb7185, #fde047);
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.7);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].styled-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+    }
+
+    input[type="range"].styled-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fb7185;
+      border: 2px solid #fff1f2;
+      box-shadow: 0 0 10px rgba(251, 113, 133, 0.8);
+      cursor: pointer;
+    }
+
+    .text-gradient-rose {
+      background: linear-gradient(120deg, #fff1f2 0%, #fda4af 45%, #fde047 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Floating Mist Sky Messages in the Surprise Garden */
+    #garden-sky-messages {
+      transition: opacity 0.9s ease;
+    }
+
+    .garden-sky-line {
+      text-shadow:
+        0 0 22px rgba(255, 232, 196, 0.65),
+        0 0 46px rgba(244, 114, 182, 0.42),
+        0 2px 18px rgba(0, 0, 0, 0.78);
+      will-change: transform, opacity, filter;
+    }
+
+    /* Hide scrollbar inside compact control strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile-specific smoothness, touch targets & lightweight GPU compositing */
+    button, .slide-dot {
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 767px) {
+      .glass-panel {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .glass-pill, .angle-pill {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      .wish-slide {
+        padding: 4.2rem 0.75rem 5.1rem 0.75rem;
+      }
+      .wish-slide.active .glass-panel {
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        overscroll-behavior: contain;
+        max-height: calc(100dvh - 9.2rem);
+      }
+      .slide-dot {
+        height: 10px;
+        width: 10px;
+      }
+      .slide-dot.active {
+        width: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Single Shared WebGL 3D Canvas -->
+  <div id="canvas-container" aria-label="Interactive 3D Rose and Surprise Garden"></div>
+  <div id="vignette" class="cinema-vignette"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black transition-opacity duration-700">
+    <div class="w-12 h-12 rounded-full border-2 border-rose-500/30 border-t-rose-400 animate-spin mb-4"></div>
+    <p class="font-display text-lg tracking-wide text-rose-100">Weaving 117 Languages of New Year Wishes...</p>
+    <p class="font-mono-code text-[11px] text-rose-300/60 mt-1.5 tracking-widest uppercase">Sculpting 3D Velvet Red Rose</p>
+  </div>
+
+  <!-- Non-WebGL Graceful Fallback -->
+  <div id="webgl-fallback" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-rose-950 via-black to-slate-950">
+    <h1 class="font-display text-3xl sm:text-5xl text-rose-100 mb-4">Happy New Year To My Lovely Sister (Armina Apu)</h1>
+    <p class="max-w-md text-rose-200/80 text-sm sm:text-base leading-relaxed">
+      Your browser currently has WebGL disabled, so the 3D Rose and Flower Garden cannot render. Enable hardware acceleration to experience the interactive 3D journey.
+    </p>
+  </div>
+
+  <!-- Top Bar (Rose Page — Always-On 360° Orbit & Zoom, No 360° Button) -->
+  <header id="rose-topbar" class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none" style="padding-top: calc(0.75rem + var(--safe-top));">
+    <!-- Left Live Stats HUD -->
+    <div class="glass-pill rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-3 sm:gap-5 pointer-events-auto">
+      <div>
+        <div class="font-mono-code text-[9px] uppercase tracking-widest text-rose-300/70">Wishes</div>
+        <div class="font-mono-code text-xs sm:text-sm font-medium text-white tabular-nums">
+          <span id="hud-sentences">0</span><span class="text-white/40 text-[10px]"> / 22,186</span>
+        </div>
+      </div>
+      <div class="w-px h-6 bg-white/10"></div>
+      <div>
+        <div class="font-mono-code text-[9px] uppercase tracking-widest text-rose-300/70">Bloom</div>
+        <div class="font-mono-code text-xs sm:text-sm font-medium text-rose-200 tabular-nums">
+          <span id="hud-bloom">0%</span><span class="text-white/40 text-[10px]"> / 85%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Quick Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+      <button id="btn-rose-snow" type="button" class="angle-pill active px-2.5 sm:px-3 py-1.5 rounded-full font-mono-code text-[10px] sm:text-[11px] cursor-pointer" title="Toggle Snowfall">
+        ❄ Snow
+      </button>
+      <button id="btn-open-customize" type="button" class="angle-pill px-2.5 sm:px-3 py-1.5 rounded-full font-mono-code text-[10px] sm:text-[11px] cursor-pointer" title="Customize Rose">
+        ✦ Theme
+      </button>
+    </div>
+  </header>
+
+  <!-- Phase 1: Opening Cinema HUD (Captions + Progress + Skip) -->
+  <div id="cinema-hud" class="fixed inset-x-0 bottom-0 z-30 flex flex-col items-center px-4 pb-5 sm:pb-7 pointer-events-none transition-opacity duration-500" style="padding-bottom: calc(1.25rem + var(--safe-bottom));">
+    <div id="cinema-caption" class="text-center mb-4 opacity-0 transition-opacity duration-500">
+      <p id="cinema-caption-sub" class="font-mono-code text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-rose-300/85 mb-1">117 Languages · One Bloom</p>
+      <h2 id="cinema-caption-title" class="font-display italic text-xl sm:text-3xl text-gradient-rose drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)]">
+        Happy New Year
+      </h2>
+    </div>
+
+    <div class="w-full max-w-md glass-pill rounded-full px-4 py-2 flex items-center gap-3 pointer-events-auto">
+      <span id="cinema-stage-label" class="font-mono-code text-[10px] uppercase tracking-wider text-rose-200 whitespace-nowrap">Assembling</span>
+      <div class="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
+        <div id="cinema-progress-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-rose-500 via-pink-400 to-amber-300"></div>
+      </div>
+      <button id="btn-skip-cinema" type="button" class="font-mono-code text-[10px] sm:text-[11px] text-amber-200 hover:text-white whitespace-nowrap cursor-pointer">
+        Skip to Wishes →
+      </button>
+    </div>
+  </div>
+
+  <!-- Phase 2: Centered Sliding Wishes Overlay (ZERO Scrolling — Pure GSAP Sliding) -->
+  <main id="wishes-stage" class="hidden fixed inset-0 z-30 pointer-events-none opacity-0 transition-opacity duration-700" aria-live="polite">
+    <div id="slides-viewport" class="relative w-full h-full flex items-center justify-center px-3 sm:px-6 pointer-events-none">
+
+      <!-- Slide 1: Main Opening Greeting -->
+      <section class="wish-slide active" data-slide="0">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-10 text-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 font-mono-code text-[10px] uppercase tracking-[0.22em] text-rose-200 mb-4">
+            <span>✦</span><span>A New Chapter Begins</span><span>✦</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-5xl font-semibold leading-tight text-gradient-rose mb-4">
+            Happy New Year To My Lovely Sister (Armina Apu)
+          </h1>
+          <p class="text-rose-100/85 text-sm sm:text-base leading-relaxed max-w-md mx-auto mb-7">
+            I wove <span class="text-amber-200 font-medium">22,186</span> New Year wishes in <span class="text-rose-200 font-medium">117 languages</span> into this velvet red rose—because one language could never be enough to express how blessed I am to have an elder sister like you, Armina Apu.
+          </p>
+          <button id="btn-start-wishes" type="button" class="btn-primary-glow px-6 py-3 rounded-full text-sm font-medium text-white cursor-pointer inline-flex items-center gap-2">
+            <span>Read Next Wish</span><span>→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Slide 2: Heartfelt Gratitude -->
+      <section class="wish-slide" data-slide="1">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-10 text-center">
+          <p class="font-mono-code text-[10px] uppercase tracking-[0.24em] text-amber-200/80 mb-3">02 · Thank You, Apu</p>
+          <h2 class="font-display italic text-2xl sm:text-4xl text-gradient-rose mb-4">
+            Thank You For Always Being My Guide
+          </h2>
+          <p class="text-rose-50/85 text-sm sm:text-base leading-relaxed mb-4">
+            Through every quiet care, every warm smile, and every moment you have stood beside me, you have been my greatest blessing, my strength, and the gentlest light in my life.
+          </p>
+          <p class="text-rose-200/80 text-xs sm:text-sm italic font-display">
+            “Having a sister as kind and wonderful as you, Armina Apu, makes every new year feel brighter and warmer before it even begins.”
+          </p>
+        </div>
+      </section>
+
+      <!-- Slide 3: Four New Year Blessings -->
+      <section class="wish-slide" data-slide="2">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full p-5 sm:p-8 text-center">
+          <p class="font-mono-code text-[10px] uppercase tracking-[0.24em] text-rose-300/85 mb-2">03 · Four Prayers For Your Year</p>
+          <h2 class="font-display text-2xl sm:text-3xl text-gradient-rose mb-5">
+            Little Prayers For You, Armina Apu
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+            <div class="rounded-2xl bg-white/[0.04] border border-rose-300/15 p-3.5 sm:p-4">
+              <div class="text-amber-200 text-sm font-semibold mb-1">✦ Endless Peace &amp; Health</div>
+              <p class="text-xs sm:text-sm text-rose-100/75 leading-relaxed">May your mornings feel soft, your heart stay calm, and every single day bring you sound health and peace, Apu.</p>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-rose-300/15 p-3.5 sm:p-4">
+              <div class="text-rose-300 text-sm font-semibold mb-1">✦ Pure Happiness</div>
+              <p class="text-xs sm:text-sm text-rose-100/75 leading-relaxed">May bright smiles and warm laughter fill your days all year long—just like the kindness and joy you always share with us.</p>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-rose-300/15 p-3.5 sm:p-4">
+              <div class="text-emerald-300 text-sm font-semibold mb-1">✦ Every Dream Fulfilled</div>
+              <p class="text-xs sm:text-sm text-rose-100/75 leading-relaxed">May every quiet dream and heartfelt prayer of yours come true bigger and brighter than you ever imagined.</p>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-rose-300/15 p-3.5 sm:p-4">
+              <div class="text-pink-300 text-sm font-semibold mb-1">✦ Always Grateful For You</div>
+              <p class="text-xs sm:text-sm text-rose-100/75 leading-relaxed">No matter where this new year takes us, you will always have my deepest respect, care, and warmest prayers right beside you.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: Interactive Wish Sparkle Generator -->
+      <section class="wish-slide" data-slide="3">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-10 text-center">
+          <p class="font-mono-code text-[10px] uppercase tracking-[0.24em] text-amber-200/80 mb-3">04 · Tap For A Sparkle Wish</p>
+          <h2 class="font-display text-2xl sm:text-3xl text-gradient-rose mb-4">
+            A Note Just For You, Apu
+          </h2>
+          <div class="min-h-[96px] flex items-center justify-center px-3 py-4 rounded-2xl bg-rose-950/30 border border-rose-400/20 mb-6">
+            <p id="dynamic-wish-text" class="font-display italic text-lg sm:text-xl text-rose-50 leading-relaxed">
+              “May this year gift you gentle mornings, peaceful nights, and every single reason to smile, My Lovely Sister (Armina Apu).”
+            </p>
+          </div>
+          <button id="btn-next-blessing" type="button" class="btn-primary-glow px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white cursor-pointer inline-flex items-center gap-2">
+            <span>Reveal Another Wish</span><span>✨</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Slide 5: Grand Finale + Surprise 3D Flower Garden Portal -->
+      <section class="wish-slide" data-slide="4">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-10 text-center">
+          <p class="font-mono-code text-[10px] uppercase tracking-[0.25em] text-amber-200/85 mb-3">✦ Forever Grateful For You, Apu ✦</p>
+          <h2 class="font-display text-2xl sm:text-5xl font-semibold leading-tight text-gradient-rose mb-4">
+            Happy New Year To My Lovely Sister (Armina Apu)
+          </h2>
+          <p class="text-rose-100/85 text-sm sm:text-base leading-relaxed max-w-md mx-auto mb-7">
+            Before you go—I built one more secret surprise for you, Apu: a living, sunlit-to-moonlit 3D flower garden that never wilts.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="btn-open-garden" type="button" class="btn-garden-glow w-full sm:w-auto px-6 py-3 rounded-full text-sm font-semibold text-white cursor-pointer inline-flex items-center justify-center gap-2">
+              <span>Open Your Surprise Garden</span><span>✨</span>
+            </button>
+            <button id="btn-replay-rose" type="button" class="glass-pill w-full sm:w-auto px-5 py-3 rounded-full text-xs sm:text-sm text-rose-100 cursor-pointer">
+              ↺ Replay Rose
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Slide Navigation Bar -->
+    <nav id="slide-nav-bar" class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-center px-4 pb-5 sm:pb-7 pointer-events-none" style="padding-bottom: calc(1.1rem + var(--safe-bottom));">
+      <div class="glass-pill rounded-full px-3 py-1.5 flex items-center gap-3 sm:gap-4 pointer-events-auto">
+        <button id="btn-slide-prev" type="button" class="px-3.5 py-2 rounded-full text-xs font-medium text-rose-100/90 hover:text-white disabled:opacity-30 cursor-pointer transition">
+          ← Prev
+        </button>
+        <div id="slide-dots" class="flex items-center gap-2" role="tablist" aria-label="Wish slides">
+          <button type="button" class="slide-dot active" data-dot="0" aria-label="Slide 1"></button>
+          <button type="button" class="slide-dot" data-dot="1" aria-label="Slide 2"></button>
+          <button type="button" class="slide-dot" data-dot="2" aria-label="Slide 3"></button>
+          <button type="button" class="slide-dot" data-dot="3" aria-label="Slide 4"></button>
+          <button type="button" class="slide-dot" data-dot="4" aria-label="Slide 5"></button>
+        </div>
+        <button id="btn-slide-next" type="button" class="px-3.5 py-2 rounded-full text-xs font-medium text-rose-100/90 hover:text-white disabled:opacity-30 cursor-pointer transition">
+          Next →
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <!-- Customize Drawer -->
+  <aside id="customize-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-72 max-w-[85vw] glass-panel border-l border-rose-300/20 p-5 translate-x-full transition-transform duration-300 flex flex-col justify-between" style="padding-top: calc(1.25rem + var(--safe-top)); padding-bottom: calc(1.25rem + var(--safe-bottom));">
+    <div>
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-display text-lg text-rose-100">Customize 3D Rose</h3>
+        <button id="btn-close-customize" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="mb-6">
+        <label class="block font-mono-code text-[10px] uppercase tracking-widest text-rose-300/75 mb-2.5">Rose Palette</label>
+        <div class="grid grid-cols-1 gap-2" id="theme-buttons">
+          <button type="button" data-theme="velvetRed" class="angle-pill active px-3 py-2 rounded-xl text-left text-xs cursor-pointer flex items-center justify-between">
+            <span>Velvet Red (Default)</span><span class="w-3.5 h-3.5 rounded-full bg-red-600 inline-block"></span>
+          </button>
+          <button type="button" data-theme="classicPink" class="angle-pill px-3 py-2 rounded-xl text-left text-xs cursor-pointer flex items-center justify-between">
+            <span>Classic Rose Pink</span><span class="w-3.5 h-3.5 rounded-full bg-pink-500 inline-block"></span>
+          </button>
+          <button type="button" data-theme="deepBurgundy" class="angle-pill px-3 py-2 rounded-xl text-left text-xs cursor-pointer flex items-center justify-between">
+            <span>Deep Burgundy</span><span class="w-3.5 h-3.5 rounded-full bg-rose-900 inline-block"></span>
+          </button>
+          <button type="button" data-theme="midnightSapphire" class="angle-pill px-3 py-2 rounded-xl text-left text-xs cursor-pointer flex items-center justify-between">
+            <span>Midnight Sapphire</span><span class="w-3.5 h-3.5 rounded-full bg-indigo-500 inline-block"></span>
+          </button>
+          <button type="button" data-theme="goldenPeach" class="angle-pill px-3 py-2 rounded-xl text-left text-xs cursor-pointer flex items-center justify-between">
+            <span>Golden Peach</span><span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <label for="slider-bloom" class="font-mono-code text-[10px] uppercase tracking-widest text-rose-300/75">Manual Bloom (Cap 90%)</label>
+          <span id="slider-bloom-val" class="font-mono-code text-xs text-rose-200">85%</span>
+        </div>
+        <input id="slider-bloom" type="range" min="0" max="90" value="85" class="styled-range w-full" />
+      </div>
+    </div>
+
+    <p class="font-mono-code text-[10px] text-rose-200/50 leading-relaxed">
+      Tip: Drag anywhere to rotate the rose 360°, scroll or pinch to zoom in/out, double-tap to reset, or open your Surprise Garden on Slide 5.
+    </p>
+  </aside>
+
+  <!-- Phase 3: Surprise Day-to-Night 3D Flower Garden Overlay -->
+  <div id="garden-overlay" class="hidden fixed inset-0 z-30 pointer-events-none">
+    <!-- Top Garden Header -->
+    <div class="fixed top-0 inset-x-0 flex items-start justify-between px-3 sm:px-6 pt-3 sm:pt-4" style="padding-top: calc(0.75rem + var(--safe-top));">
+      <button id="btn-garden-back" type="button" class="glass-pill px-3.5 py-2 rounded-full text-xs font-medium text-white cursor-pointer pointer-events-auto">
+        ← Back to Wishes
+      </button>
+
+      <div class="text-center hidden sm:block">
+        <p class="font-mono-code text-[10px] uppercase tracking-[0.28em] text-amber-100/85 drop-shadow">A Garden That Never Wilts</p>
+        <p id="garden-clock" class="font-mono-code text-xs text-white/90 mt-0.5 tabular-nums drop-shadow">18:10 ☀</p>
+      </div>
+
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button id="btn-garden-zoom-in" type="button" class="angle-pill w-8 h-8 rounded-full font-mono-code text-sm cursor-pointer flex items-center justify-center" title="Zoom In">+</button>
+        <button id="btn-garden-zoom-out" type="button" class="angle-pill w-8 h-8 rounded-full font-mono-code text-sm cursor-pointer flex items-center justify-center" title="Zoom Out">−</button>
+      </div>
+    </div>
+
+    <!-- Center Introductory Poetic Title (Fades out smoothly as camera spirals down) -->
+    <div id="garden-intro-text" class="fixed inset-x-0 top-16 sm:top-20 text-center px-4 transition-opacity duration-1000">
+      <p class="font-mono-code text-[10px] uppercase tracking-[0.28em] text-amber-200/85 mb-1.5 drop-shadow">Endless Meadow · Day to Starlit Night</p>
+      <h2 class="font-display italic text-xl sm:text-4xl text-gradient-rose drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]">
+        A Garden Made Just For You, My Lovely Sister (Armina Apu)
+      </h2>
+      <p class="text-xs sm:text-sm text-rose-100/80 mt-1 drop-shadow">Drag 360° to look around · Watch the sun set &amp; the night sky speak</p>
+    </div>
+
+    <!-- Bottom Garden Controls Bar -->
+    <div class="fixed inset-x-0 bottom-0 flex items-center justify-center px-3 pb-4 sm:pb-6 pointer-events-none" style="padding-bottom: calc(1rem + var(--safe-bottom));">
+      <div class="glass-pill rounded-full px-2.5 py-1.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-full pointer-events-auto">
+        <button id="btn-garden-replay" type="button" class="angle-pill px-3 py-1.5 rounded-full font-mono-code text-[10px] sm:text-[11px] whitespace-nowrap cursor-pointer">
+          ↺ Replay Tour
+        </button>
+        <button id="btn-garden-skymsg" type="button" class="angle-pill px-3 py-1.5 rounded-full font-mono-code text-[10px] sm:text-[11px] whitespace-nowrap cursor-pointer">
+          ☁ Sky Message
+        </button>
+        <button id="btn-garden-snow" type="button" class="angle-pill active px-3 py-1.5 rounded-full font-mono-code text-[10px] sm:text-[11px] whitespace-nowrap cursor-pointer">
+          ❄ Snow
+        </button>
+        <button id="btn-open-lanterns" type="button" class="btn-lantern-glow px-3.5 py-1.5 rounded-full font-mono-code text-[10px] sm:text-[11px] font-medium text-white whitespace-nowrap cursor-pointer">
+          Lantern Sky ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 4: 3D Floating Sky Lanterns Overlay ("Release Your New Year Wish") -->
+  <div id="lantern-overlay" class="hidden fixed inset-0 z-30 pointer-events-none">
+    <!-- Top Lantern Bar -->
+    <div class="fixed top-0 inset-x-0 flex items-start justify-between px-3 sm:px-6 pt-3 sm:pt-4" style="padding-top: calc(0.75rem + var(--safe-top));">
+      <button id="btn-lantern-back" type="button" class="glass-pill px-3.5 py-2 rounded-full text-xs font-medium text-white cursor-pointer pointer-events-auto">
+        ← Back to Garden
+      </button>
+
+      <div class="text-center hidden sm:block">
+        <p class="font-mono-code text-[10px] uppercase tracking-[0.28em] text-amber-200/85 drop-shadow">Moonlit Lake · Sky of Wishes</p>
+        <p id="lantern-count" class="font-mono-code text-xs text-amber-100/90 mt-0.5 tabular-nums drop-shadow">0 Wishes Released</p>
+      </div>
+
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button id="btn-lantern-snow" type="button" class="angle-pill active px-2.5 py-1.5 rounded-full font-mono-code text-[10px] sm:text-[11px] cursor-pointer" title="Toggle Snowfall">❄ Snow</button>
+        <button id="btn-lantern-zoom-in" type="button" class="angle-pill w-8 h-8 rounded-full font-mono-code text-sm cursor-pointer flex items-center justify-center" title="Zoom In">+</button>
+        <button id="btn-lantern-zoom-out" type="button" class="angle-pill w-8 h-8 rounded-full font-mono-code text-sm cursor-pointer flex items-center justify-center" title="Zoom Out">−</button>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Lantern Toast -->
+    <div id="lantern-toast" class="fixed top-16 sm:top-20 inset-x-0 flex justify-center px-4 opacity-0 transition-opacity duration-500 pointer-events-none">
+      <div class="glass-pill rounded-full px-4 py-1.5 text-xs text-amber-100 font-medium">
+        ✨ Your New Year wish is rising into the stars...
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Wish Release Dock -->
+    <div id="lantern-wish-dock" class="fixed inset-x-0 bottom-0 flex flex-col items-center px-3 pb-4 sm:pb-6 pointer-events-none transition-transform duration-200" style="padding-bottom: calc(1rem + var(--safe-bottom));">
+      <form id="lantern-wish-form" class="glass-panel rounded-2xl sm:rounded-full p-2 sm:p-2 w-full max-w-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pointer-events-auto">
+        <input
+          id="lantern-wish-input"
+          type="text"
+          maxlength="48"
+          autocomplete="off"
+          placeholder="Type your New Year wish to release..."
+          class="flex-1 bg-white/[0.06] border border-amber-200/20 rounded-xl sm:rounded-full px-4 py-2.5 text-xs sm:text-sm text-amber-50 placeholder-amber-200/50 outline-none focus:border-amber-300/60 transition"
+        />
+        <button id="btn-release-lantern" type="submit" class="btn-lantern-glow px-5 py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap cursor-pointer">
+          Release Lantern ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Complete Self-Contained 3D WebGL Application -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    // =========================================================================
+    // 1. GLOBAL DATA: 117 LANGUAGES, THEMES, BLESSINGS & GARDEN CLOUD LINES
+    // =========================================================================
+    const GREETINGS_117 = [
+      'Happy New Year', 'শুভ নববর্ষ', 'নতুন বছরের শুভেচ্ছা', 'नया साल मुबारक हो', 'Bonne Année',
+      'Feliz Año Nuevo', 'Frohes Neues Jahr', 'Buon Anno', 'Feliz Ano Novo', 'С Новым Годом',
+      'あけましておめでとう', '새해 복 많이 받으세요', '新年快乐', '新年快樂', 'عام سعيد',
+      'Mutlu Yıllar', 'Καλή Χρονιά', 'Szczęśliwego Nowego Roku', 'Gelukkig Nieuwjaar', 'Gott Nytt År',
+      'Godt Nytår', 'Godt Nytt År', 'Hyvää Uutta Vuotta', 'Boldog Új Évet', 'Šťastný Nový Rok',
+      'La Mulți Ani', 'З Новим Роком', 'Срећна Нова Година', 'Sretna Nova Godina', 'Srečno Novo Leto',
+      'Честита Нова Година', 'Chúc Mừng Năm Mới', 'สวัสดีปีใหม่', 'Selamat Tahun Baru', 'Manigong Bagong Taon',
+      'سال نو مبارک', 'نیا سال مبارک', 'שנה טובה', 'Heri ya Mwaka Mpya', 'Hauʻoli Makahiki Hou',
+      'Bliain Nua faoi Mhaise', 'Blwyddyn Newydd Dda', 'Urte Berri On', 'Bon Any Nou', 'Feliz Aninovo',
+      'Gleðilegt Nýtt Ár', 'Head Uut Aastat', 'Laimīgu Jauno Gadu', 'Laimingų Naujųjų Metų', 'Gëzuar Vitin e Ri',
+      'Среќна Нова Година', 'Շնորհավոր Նոր Տարի', 'გილოცავთ ახალ წელს', 'Yeni İliniz Mübarək', 'Жаңа Жыл Құтты Болсын',
+      'Yangi Yilingiz Bilan', 'Жаңы Жылыңыздар Менен', 'Шинэ Жилийн Мэнд', 'नयाँ वर्षको शुभकामना', 'සුභ නව වසරක් වේවා',
+      'புத்தாண்டு நல்வாழ்த்துக்கள்', 'నూతన సంవత్సర శుభాకాంక్షలు', 'ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು', 'പുതുവത്സരാശംസകൾ',
+      'नवीन वर्षाच्या शुभेच्छा', 'નવા વર્ષની શુભેચ્છાઓ', 'ਨਵੇਂ ਸਾਲ ਦੀਆਂ ਮੁਬਾਰਕਾਂ', 'ନୂତନ ବର୍ଷର ଶୁଭେଚ୍ଛା', 'নৱবৰ্ষৰ শুভেচ্ছা',
+      'សួស្តីឆ្នាំថ្មី', 'ສະບາຍດີປີໃໝ່', 'နှစ်သစ်မှာ ပျော်ရွှင်ပါစေ', 'Is-Sena t-Tajba', 'E Gudd Neit Joer',
+      'Gelukkige Nuwejaar', 'Barka da Sabuwar Shekara', 'E ku Odun Tuntun', 'Afọ Ọhụrụ Ọma', 'መልካም አዲስ ዓመት',
+      'Sanad Wanaagsan', 'Umwaka Mushya Muhire', 'Ngwaga o Moswa o o Itumedisang', 'Goregore Ritsva',
+      'Tratry ny Taona', 'Kia Hari te Tau Hou', 'Manuia le Tausaga Fou', 'Malo e Taʻu Foʻou',
+      'Bula Vinaka na Yabaki Vou', 'Feliç Any Nou', 'Bong Annu Nou', 'Bonn Ané', 'Bònn Ane',
+      'Bliadhna Mhath Ùr', 'Sretna Nova', 'Šťastný Nový Rok', 'Z Novym Hodam', 'Жаңа Жыл',
+      'سالِ نو مبارک', 'नव वर्ष मंगलमय हो', 'নববর্ষের আন্তরিক ভালোবাসা', 'Wishing You Endless Joy',
+      'Cheers To New Beginnings', 'May Your Heart Glow', 'Forever Grateful For You', 'To My Lovely Sister (Armina Apu)',
+      'Peace Love And Light', 'Brightest Days Ahead', 'New Year New Magic', 'Stay Happy Always',
+      'Shubho Noboborsho', 'Nav Varsh Ki Shubhkamnaye', 'Akemashite Omedetou', 'Saehae Bok Mani Badeuseyo',
+      'Xin Nian Kuai Le', 'S Novym Godom', 'Prospero Año Nuevo', 'Felice Anno Nuovo'
+    ];
+
+    const ROSE_THEMES = {
+      velvetRed: {
+        base: new THREE.Color('#3b030c'),
+        mid: new THREE.Color('#a80823'),
+        tip: new THREE.Color('#e62044'),
+        rim: new THREE.Color('#ff8da3'),
+        ink: new THREE.Color('#ffe0e8'),
+        glow: new THREE.Color('#d81b44')
+      },
+      classicPink: {
+        base: new THREE.Color('#4a0826'),
+        mid: new THREE.Color('#c8286b'),
+        tip: new THREE.Color('#f472b6'),
+        rim: new THREE.Color('#fbcfe8'),
+        ink: new THREE.Color('#fff0f6'),
+        glow: new THREE.Color('#ec4899')
+      },
+      deepBurgundy: {
+        base: new THREE.Color('#1f0208'),
+        mid: new THREE.Color('#5c071b'),
+        tip: new THREE.Color('#9f1239'),
+        rim: new THREE.Color('#fda4af'),
+        ink: new THREE.Color('#ffe4e6'),
+        glow: new THREE.Color('#881337')
+      },
+      midnightSapphire: {
+        base: new THREE.Color('#0a1033'),
+        mid: new THREE.Color('#1d3b8a'),
+        tip: new THREE.Color('#4f7df7'),
+        rim: new THREE.Color('#bae6fd'),
+        ink: new THREE.Color('#e0f2fe'),
+        glow: new THREE.Color('#3b82f6')
+      },
+      goldenPeach: {
+        base: new THREE.Color('#4a1c0a'),
+        mid: new THREE.Color('#c7522a'),
+        tip: new THREE.Color('#fb923c'),
+        rim: new THREE.Color('#fef08a'),
+        ink: new THREE.Color('#fffbeb'),
+        glow: new THREE.Color('#f59e0b')
+      }
+    };
+
+    const DYNAMIC_BLESSINGS = [
+      '“May this year gift you gentle mornings, peaceful nights, and every single reason to smile, My Lovely Sister (Armina Apu).”',
+      '“Thank you, Apu, for your endless kindness, patience, and warmth that turn ordinary days into treasured memories.”',
+      '“May every silent prayer in your heart be answered softly and beautifully throughout this New Year, Armina Apu.”',
+      '“Having an elder sister as caring and inspiring as you is the rarest blessing anyone could ever ask for.”',
+      '“Here is to a year filled with good health, boundless success, and moments of pure joy for you, Apu.”',
+      '“No matter where life leads us, you will always hold the highest respect and warmest place in my heart, Armina Apu.”'
+    ];
+
+    const GARDEN_CLOUD_MESSAGES = [
+      { top: 'Happy New Year To My Lovely Sister (Armina Apu)', bottom: 'May this year bring you endless peace, health, and joy' },
+      { top: 'Thank you, Apu, for always lighting up our days', bottom: 'with your kindness, care, and the warmest heart' },
+      { top: 'Having an elder sister as wonderful as you', bottom: 'is truly one of the greatest blessings in my life' },
+      { top: 'May every silent dream and prayer inside your heart', bottom: 'bloom softly and beautifully throughout this new year' },
+      { top: 'You deserve a year filled with gentle smiles', bottom: 'bright new beginnings, and happiness that never fades' },
+      { top: 'No matter where this new year leads us, Armina Apu', bottom: 'my warmest prayers and respect will always stay with you' }
+    ];
+
+    // =========================================================================
+    // 2. DEVICE DETECTION, APP STATE & DOM REFERENCES
+    // =========================================================================
+    const isMobile = window.innerWidth < 768 || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    function getEffectivePixelRatio() {
+      return Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 2.0);
+    }
+
+    const state = {
+      mode: 'rose', // 'rose' | 'garden' | 'lanterns'
+      currentSlide: 0,
+      blessingIdx: 0,
+      isTransitioningSlide: false,
+      bloom: 0,
+      grow: 0,
+      assemble: 0,
+      drift: 0,
+      sentencesShown: 0,
+      manualBloomOverride: false,
+      roseSnowOn: true,
+      gardenSnowOn: true,
+      lanternSnowOn: true,
+      currentTheme: 'velvetRed',
+      cinemaFinished: false,
+      tabHidden: false,
+      releasedWishCount: 0,
+      gardenElapsed: 0,
+      gardenTimeOfDay: 0.0, // 0 = golden day, 0.45 = sunset, 1.0 = starry night
+      gardenNightFactor: 0.0,
+      lanternToastTimer: null
+    };
+
+    const dom = {
+      container: document.getElementById('canvas-container'),
+      vignette: document.getElementById('vignette'),
+      loader: document.getElementById('loader'),
+      fallback: document.getElementById('webgl-fallback'),
+      roseTopbar: document.getElementById('rose-topbar'),
+      hudSentences: document.getElementById('hud-sentences'),
+      hudBloom: document.getElementById('hud-bloom'),
+      btnRoseSnow: document.getElementById('btn-rose-snow'),
+      btnOpenCustomize: document.getElementById('btn-open-customize'),
+      cinemaHud: document.getElementById('cinema-hud'),
+      cinemaCaption: document.getElementById('cinema-caption'),
+      cinemaCaptionSub: document.getElementById('cinema-caption-sub'),
+      cinemaCaptionTitle: document.getElementById('cinema-caption-title'),
+      cinemaStageLabel: document.getElementById('cinema-stage-label'),
+      cinemaProgressFill: document.getElementById('cinema-progress-fill'),
+      btnSkipCinema: document.getElementById('btn-skip-cinema'),
+      wishesStage: document.getElementById('wishes-stage'),
+      slidesViewport: document.getElementById('slides-viewport'),
+      slides: Array.from(document.querySelectorAll('.wish-slide')),
+      dots: Array.from(document.querySelectorAll('.slide-dot')),
+      btnStartWishes: document.getElementById('btn-start-wishes'),
+      btnSlidePrev: document.getElementById('btn-slide-prev'),
+      btnSlideNext: document.getElementById('btn-slide-next'),
+      dynamicWishText: document.getElementById('dynamic-wish-text'),
+      btnNextBlessing: document.getElementById('btn-next-blessing'),
+      btnOpenGarden: document.getElementById('btn-open-garden'),
+      btnReplayRose: document.getElementById('btn-replay-rose'),
+      customizeDrawer: document.getElementById('customize-drawer'),
+      btnCloseCustomize: document.getElementById('btn-close-customize'),
+      themeButtons: Array.from(document.querySelectorAll('#theme-buttons button')),
+      sliderBloom: document.getElementById('slider-bloom'),
+      sliderBloomVal: document.getElementById('slider-bloom-val'),
+      gardenOverlay: document.getElementById('garden-overlay'),
+      btnGardenBack: document.getElementById('btn-garden-back'),
+      gardenClock: document.getElementById('garden-clock'),
+      btnGardenZoomIn: document.getElementById('btn-garden-zoom-in'),
+      btnGardenZoomOut: document.getElementById('btn-garden-zoom-out'),
+      gardenIntroText: document.getElementById('garden-intro-text'),
+      btnGardenReplay: document.getElementById('btn-garden-replay'),
+      btnGardenSkyMsg: document.getElementById('btn-garden-skymsg'),
+      btnGardenSnow: document.getElementById('btn-garden-snow'),
+      btnOpenLanterns: document.getElementById('btn-open-lanterns'),
+      lanternOverlay: document.getElementById('lantern-overlay'),
+      btnLanternBack: document.getElementById('btn-lantern-back'),
+      lanternCount: document.getElementById('lantern-count'),
+      btnLanternSnow: document.getElementById('btn-lantern-snow'),
+      btnLanternZoomIn: document.getElementById('btn-lantern-zoom-in'),
+      btnLanternZoomOut: document.getElementById('btn-lantern-zoom-out'),
+      lanternToast: document.getElementById('lantern-toast'),
+      lanternWishDock: document.getElementById('lantern-wish-dock'),
+      lanternWishForm: document.getElementById('lantern-wish-form'),
+      lanternWishInput: document.getElementById('lantern-wish-input')
+    };
+
+    let renderer, camera, controls, composer, renderPass, bloomPass;
+    let roseScene, gardenScene, lanternScene;
+    let roseCtx = null;
+    let gardenCtx = null;
+    let lanternCtx = null;
+    let cinemaTimeline = null;
+    const clock = new THREE.Clock();
+    const pressedKeys = new Set();
+
+    // =========================================================================
+    // 3. PROCEDURAL TEXTURES & SHARED HELPERS (TYPOGRAPHY ATLAS, SNOWFLAKE)
+    // =========================================================================
+    function createTypographyAtlas(isEmerald = false) {
+      const size = isMobile ? 512 : 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, size, size);
+
+      const rows = isMobile ? 22 : 34;
+      const rowH = size / rows;
+      ctx.textBaseline = 'middle';
+
+      for (let r = 0; r < rows; r++) {
+        const fontSize = Math.floor(rowH * (isEmerald ? 0.62 : 0.68));
+        ctx.font = `600 ${fontSize}px "Playfair Display", "Noto Serif", "Noto Serif KR", Georgia, serif`;
+        let x = -((r * 73) % 140);
+        let idx = (r * 7) % GREETINGS_117.length;
+        while (x < size + 80) {
+          const phrase = GREETINGS_117[idx % GREETINGS_117.length] + '  ·  ';
+          const bright = 190 + Math.floor(Math.random() * 65);
+          ctx.fillStyle = `rgb(${bright},${bright},${bright})`;
+          ctx.fillText(phrase, x, (r + 0.5) * rowH);
+          x += ctx.measureText(phrase).width;
+          idx++;
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = isMobile ? 2 : 4;
+      return tex;
+    }
+
+    function createGlyphSpriteSheet() {
+      const cols = 8;
+      const rows = 8;
+      const cell = isMobile ? 64 : 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = cols * cell;
+      canvas.height = rows * cell;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const tokens = [
+        'Happy', 'New', 'Year', '2026', 'Apu', 'শুভ', 'নববর্ষ', '✦',
+        'Bonne', 'Année', 'Feliz', 'Año', 'Buon', 'Anno', '新年', '快乐',
+        '새해', '복', 'あけ', 'まし', 'С', 'Новым', 'Годом', 'عام',
+        'سعيد', 'Mutlu', 'Yıllar', 'Καλή', 'Χρονιά', 'Peace', 'Joy', 'Love',
+        'Warmth', 'Light', 'Hope', 'Dream', 'Smile', 'Bless', 'Grace', 'Heart',
+        'H', 'A', 'P', 'Y', 'N', 'E', 'W', 'R',
+        '✿', '❀', '✧', '♡', '★', '❄', 'Armina', 'Sister',
+        'Shubho', 'Novo', 'Prosp', 'Bright', 'Always', 'Pure', 'Kind', 'Glow'
+      ];
+
+      for (let i = 0; i < cols * rows; i++) {
+        const cx = (i % cols) * cell + cell * 0.5;
+        const cy = Math.floor(i / cols) * cell + cell * 0.5;
+        const txt = tokens[i % tokens.length];
+        const fSize = txt.length > 4 ? cell * 0.25 : txt.length > 1 ? cell * 0.34 : cell * 0.54;
+        ctx.font = `600 ${Math.floor(fSize)}px "Playfair Display", "Noto Serif", "Noto Serif KR", serif`;
+        ctx.shadowColor = 'rgba(255,255,255,0.85)';
+        ctx.shadowBlur = cell * 0.12;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(txt, cx, cy);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      return tex;
+    }
+
+    function createSnowflakeSystem(count, bounds) {
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const seed = new Float32Array(count * 3);
+      const size = new Float32Array(count);
+
+      for (let i = 0; i < count; i++) {
+        pos[i * 3 + 0] = (Math.random() - 0.5) * bounds.x;
+        pos[i * 3 + 1] = Math.random() * bounds.y + bounds.minY;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * bounds.z;
+        seed[i * 3 + 0] = Math.random() * Math.PI * 2;
+        seed[i * 3 + 1] = 0.55 + Math.random() * 0.95;
+        seed[i * 3 + 2] = Math.random();
+        size[i] = bounds.minSize + Math.random() * (bounds.maxSize - bounds.minSize);
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 0.78 },
+          uPixelRatio: { value: getEffectivePixelRatio() },
+          uMinY: { value: bounds.minY },
+          uSpanY: { value: bounds.y }
+        },
+        vertexShader: `
+          attribute vec3 aSeed;
+          attribute float aSize;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          uniform float uMinY;
+          uniform float uSpanY;
+          varying float vPhase;
+          varying float vAlpha;
+          void main() {
+            vec3 p = position;
+            float fall = mod(p.y - uMinY - uTime * aSeed.y * 0.75, uSpanY);
+            p.y = uMinY + fall;
+            p.x += sin(uTime * 0.65 * aSeed.y + aSeed.x) * 0.45;
+            p.z += cos(uTime * 0.52 * aSeed.y + aSeed.x * 1.3) * 0.45;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            float dist = max(1.0, -mv.z);
+            gl_PointSize = clamp(aSize * uPixelRatio * (18.0 / dist), 1.5, 22.0);
+            vPhase = aSeed.x + uTime * (0.4 + aSeed.z * 0.6);
+            vAlpha = smoothstep(0.0, 0.12, fall / max(0.001, uSpanY)) * smoothstep(1.0, 0.88, fall / max(0.001, uSpanY));
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uOpacity;
+          varying float vPhase;
+          varying float vAlpha;
+          void main() {
+            vec2 uv = gl_PointCoord * 2.0 - 1.0;
+            float r = length(uv);
+            if (r > 1.0) discard;
+            float ang = atan(uv.y, uv.x + 0.0001) + vPhase;
+            float crystal = 0.65 + 0.35 * cos(ang * 6.0);
+            float core = exp(-r * r * 4.5);
+            float flake = smoothstep(1.0, 0.15, r / max(0.35, crystal));
+            float a = (core * 0.75 + flake * 0.45) * vAlpha * uOpacity;
+            gl_FragColor = vec4(vec3(0.92, 0.96, 1.0), a);
+          }
+        `
+      });
+
+      const points = new THREE.Points(geo, mat);
+      points.frustumCulled = false;
+      return { points, mat };
+    }
+
+    // =========================================================================
+    // 4. PAGE 1: 3D VELVET RED ROSE (REAL HYBRID-TEA PETALS + ANATOMY + DEWDROPS)
+    // =========================================================================
+    function createPetalMaterial(textAtlas, theme) {
+      return new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        transparent: true,
+        depthWrite: true,
+        uniforms: {
+          uTime: { value: 0 },
+          uBloom: { value: 0 },
+          uGrow: { value: 0 },
+          uAssemble: { value: 0 },
+          uGlowBoost: { value: 0.92 },
+          uTextMap: { value: textAtlas },
+          uBaseColor: { value: theme.base.clone() },
+          uMidColor: { value: theme.mid.clone() },
+          uTipColor: { value: theme.tip.clone() },
+          uRimColor: { value: theme.rim.clone() },
+          uInkColor: { value: theme.ink.clone() }
+        },
+        vertexShader: `
+          attribute float aIndex;
+          attribute float aLayer;
+          attribute float aAngle;
+          attribute float aSeed;
+
+          uniform float uTime;
+          uniform float uBloom;
+          uniform float uGrow;
+          uniform float uAssemble;
+
+          varying vec2 vUv;
+          varying float vLayer;
+          varying float vGrowMask;
+          varying float vCurl;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+
+          // Video-exact arc-length integrated real rose petal geometry
+          vec3 evalPetalPos(float s, float v, float k, float bloom, float angle, float seed) {
+            // Outside-in blooming: outer guard petals open first, inner spiral heart stays tightest
+            float opening = smoothstep(0.0, 0.55, bloom - 0.45 * (1.0 - k));
+            float breath = 0.014 * sin(uTime * 1.45 + seed * 6.28) * bloom;
+            float op = clamp(opening + breath, 0.0, 1.05);
+
+            float lean = mix(0.05, 0.94, k) * mix(0.24, 1.0, op);
+            float cup = 1.42 * exp(-v * mix(14.0, 4.4, pow(max(0.0001, k), 0.8)));
+            float lipBase = smoothstep(0.54, 1.0, v) * mix(0.10, 1.72, k) * op;
+            float lip = lipBase * (0.55 + 0.72 * s * s);
+            float shut = 0.58 * smoothstep(0.24, 1.0, v) * (1.0 - k * 0.45) * (1.0 - op);
+
+            float totalLen = mix(0.72, 1.16, k) * (1.0 - 0.30 * pow(abs(s), 2.2));
+            // Subtle heart cleft at upper tip of rose petal
+            float cleft = 0.032 * exp(-s * s * 18.0) * smoothstep(0.7, 1.0, v) * k;
+            totalLen -= cleft;
+
+            // Integrate curved petal profile along arc length v
+            float radius = 0.045 + 0.095 * k;
+            float height = 0.04 - 0.11 * k;
+            const int STEPS = ${isMobile ? 7 : 12};
+            float dv = v / float(STEPS);
+            float stepLen = totalLen * dv;
+
+            for (int i = 0; i < STEPS; i++) {
+              float vt = (float(i) + 0.5) * dv;
+              float cupT = 1.42 * exp(-vt * mix(14.0, 4.4, pow(max(0.0001, k), 0.8)));
+              float lipT = smoothstep(0.54, 1.0, vt) * mix(0.10, 1.72, k) * op * (0.55 + 0.72 * s * s);
+              float shutT = 0.58 * smoothstep(0.24, 1.0, vt) * (1.0 - k * 0.45) * (1.0 - op);
+              float segAngle = lean * (1.0 - lean * 0.60) + cupT + lipT - shutT;
+              radius += stepLen * sin(segAngle);
+              height += stepLen * cos(segAngle);
+            }
+
+            // Wrap around rose heart with imbricate spiral overlap (one edge tucked under neighbour)
+            float spread = mix(1.68, 0.82, pow(max(0.0001, k), 0.72));
+            float azimuth = angle + s * spread;
+            float ruffle = sin(s * 5.0 + 9.0 * k + 0.9 * uTime * 0.15 + seed * 3.14) * v * v * 0.25;
+            radius = radius * (1.0 + 0.065 * s) + 0.022 * ruffle;
+            radius += 0.16 * k * smoothstep(0.0, 0.32, v) * (1.0 - op);
+            height += 0.028 * ruffle - 0.08 * k;
+
+            // Gentle wind sway
+            float sway = 0.018 * sin(uTime * 0.9 + k * 2.0) * v;
+            vec3 p = vec3(
+              radius * sin(azimuth) + sway,
+              height,
+              radius * cos(azimuth)
+            );
+            return p;
+          }
+
+          void main() {
+            vUv = uv;
+            vLayer = aLayer;
+            float s = (uv.x - 0.5) * 2.0;
+            float v = uv.y;
+
+            // Character-by-character growth wave from inner bud to outer petals
+            float petalDelay = 0.30 + aLayer * 0.24 + aSeed * 0.06;
+            float localGrow = clamp((uGrow - petalDelay) / 0.42, 0.0, 1.0);
+            vGrowMask = smoothstep(0.0, 1.0, localGrow);
+
+            // Slight petal-weave inward convergence at early assembly
+            float effV = v * mix(0.18, 1.0, smoothstep(0.0, 1.0, localGrow));
+            vec3 pos = evalPetalPos(s, effV, aLayer, uBloom, aAngle, aSeed);
+
+            // Finite-difference surface normal for rich velvety lighting
+            float eps = 0.022;
+            vec3 pu = evalPetalPos(clamp(s + eps, -1.0, 1.0), effV, aLayer, uBloom, aAngle, aSeed);
+            vec3 pv = evalPetalPos(s, min(1.0, effV + eps), aLayer, uBloom, aAngle, aSeed);
+            vec3 nLocal = normalize(cross(pv - pos, pu - pos) + vec3(0.0, 0.0001, 0.0));
+
+            vCurl = smoothstep(0.55, 1.0, v) * aLayer;
+            vNormalW = normalize(normalMatrix * nLocal);
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            vViewPos = -mv.xyz;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uGrow;
+          uniform float uAssemble;
+          uniform float uGlowBoost;
+          uniform sampler2D uTextMap;
+          uniform vec3 uBaseColor;
+          uniform vec3 uMidColor;
+          uniform vec3 uTipColor;
+          uniform vec3 uRimColor;
+          uniform vec3 uInkColor;
+
+          varying vec2 vUv;
+          varying float vLayer;
+          varying float vGrowMask;
+          varying float vCurl;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+
+          void main() {
+            if (vGrowMask < 0.01) discard;
+
+            // Smooth rounded obovate rose petal silhouette mask
+            float s = (vUv.x - 0.5) * 2.0;
+            float v = vUv.y;
+            float edgeDist = s * s * 0.95 + pow(max(0.0001, (v - 0.56) * 1.48), 4.0);
+            float shapeMask = smoothstep(1.08, 0.86, edgeDist);
+            if (shapeMask < 0.02) discard;
+
+            // Multilingual calligraphy woven across the petal surface
+            vec2 tUv = vec2(vUv.x * 2.15 + vLayer * 0.37, vUv.y * 1.85 + vLayer * 0.21);
+            float glyph = texture2D(uTextMap, tUv).r;
+            float glyphFine = texture2D(uTextMap, tUv * 1.65 + vec2(0.18, 0.42)).r;
+            float ink = clamp(glyph * 0.88 + glyphFine * 0.35, 0.0, 1.0);
+
+            // Progressive reveal: glyphs stitch the petal first, then velvet body fills smoothly behind them
+            float weaveProgress = smoothstep(0.05, 0.95, vGrowMask);
+            float bodyFill = smoothstep(0.28, 0.92, weaveProgress);
+            float alpha = max(ink * smoothstep(0.02, 0.45, weaveProgress), bodyFill * 0.96) * shapeMask;
+            if (alpha < 0.04) discard;
+
+            // Velvety lighting + deep inner-whorl ambient occlusion for crisp petal separation
+            vec3 N = normalize(vNormalW);
+            if (!gl_FrontFacing) N = -N;
+            vec3 V = normalize(vViewPos);
+            vec3 L1 = normalize(vec3(0.45, 0.82, 0.55));
+            vec3 L2 = normalize(vec3(-0.65, 0.35, -0.45));
+
+            float ndl1 = max(0.0, dot(N, L1));
+            float ndl2 = max(0.0, dot(N, L2));
+            float fresnel = pow(max(0.0001, 1.0 - abs(dot(N, V))), 2.35);
+
+            // Deep crimson velvet gradient from cupped throat to glowing curled lip
+            vec3 petalCol = mix(uBaseColor, uMidColor, smoothstep(0.06, 0.58, v));
+            petalCol = mix(petalCol, uTipColor, smoothstep(0.55, 0.98, v));
+
+            // Inner whorl AO so each petal stands out clearly in 3D
+            float throatAO = mix(0.32, 1.0, smoothstep(0.0, 0.48, v));
+            float layerAO = mix(0.68, 1.06, vLayer);
+            float lighting = (0.34 + 0.72 * ndl1 + 0.26 * ndl2) * throatAO * layerAO;
+
+            vec3 velvet = petalCol * lighting + uRimColor * fresnel * (0.28 + 0.22 * vCurl) * uGlowBoost;
+
+            // Luminous multilingual calligraphy glow (stronger during weaving, refined after bloom)
+            float inkBoost = mix(1.35, 0.52, bodyFill) * uGlowBoost;
+            vec3 finalCol = mix(velvet, velvet * 0.45 + uInkColor * (0.85 + 0.35 * vCurl), ink * inkBoost);
+
+            // Subtle upper-lip sheen
+            finalCol += uRimColor * smoothstep(0.84, 1.0, v) * 0.14 * uGlowBoost;
+
+            gl_FragColor = vec4(finalCol, clamp(alpha, 0.0, 1.0));
+          }
+        `
+      });
+    }
+
+    // Phase 2: 3D Glass Dewdrops synced to the exact same arc-length petal geometry!
+    function createPetalDewdropMaterial(theme) {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uBloom: { value: 0 },
+          uGrow: { value: 0 },
+          uTintColor: { value: theme.tip.clone() }
+        },
+        vertexShader: `
+          attribute float aLayer;
+          attribute float aAngle;
+          attribute float aSeed;
+          attribute vec2 aPetalUv;
+          attribute float aDropScale;
+
+          uniform float uTime;
+          uniform float uBloom;
+          uniform float uGrow;
+
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+          varying float vVisible;
+
+          vec3 evalPetalPos(float s, float v, float k, float bloom, float angle, float seed) {
+            float opening = smoothstep(0.0, 0.55, bloom - 0.45 * (1.0 - k));
+            float breath = 0.014 * sin(uTime * 1.45 + seed * 6.28) * bloom;
+            float op = clamp(opening + breath, 0.0, 1.05);
+
+            float lean = mix(0.05, 0.94, k) * mix(0.24, 1.0, op);
+            float totalLen = mix(0.72, 1.16, k) * (1.0 - 0.30 * pow(abs(s), 2.2));
+            float cleft = 0.032 * exp(-s * s * 18.0) * smoothstep(0.7, 1.0, v) * k;
+            totalLen -= cleft;
+
+            float radius = 0.045 + 0.095 * k;
+            float height = 0.04 - 0.11 * k;
+            const int STEPS = ${isMobile ? 7 : 12};
+            float dv = v / float(STEPS);
+            float stepLen = totalLen * dv;
+
+            for (int i = 0; i < STEPS; i++) {
+              float vt = (float(i) + 0.5) * dv;
+              float cupT = 1.42 * exp(-vt * mix(14.0, 4.4, pow(max(0.0001, k), 0.8)));
+              float lipT = smoothstep(0.54, 1.0, vt) * mix(0.10, 1.72, k) * op * (0.55 + 0.72 * s * s);
+              float shutT = 0.58 * smoothstep(0.24, 1.0, vt) * (1.0 - k * 0.45) * (1.0 - op);
+              float segAngle = lean * (1.0 - lean * 0.60) + cupT + lipT - shutT;
+              radius += stepLen * sin(segAngle);
+              height += stepLen * cos(segAngle);
+            }
+
+            float spread = mix(1.68, 0.82, pow(max(0.0001, k), 0.72));
+            float azimuth = angle + s * spread;
+            float ruffle = sin(s * 5.0 + 9.0 * k + 0.9 * uTime * 0.15 + seed * 3.14) * v * v * 0.25;
+            radius = radius * (1.0 + 0.065 * s) + 0.022 * ruffle;
+            radius += 0.16 * k * smoothstep(0.0, 0.32, v) * (1.0 - op);
+            height += 0.028 * ruffle - 0.08 * k;
+
+            float sway = 0.018 * sin(uTime * 0.9 + k * 2.0) * v;
+            return vec3(radius * sin(azimuth) + sway, height, radius * cos(azimuth));
+          }
+
+          void main() {
+            float petalDelay = 0.55 + aLayer * 0.20;
+            vVisible = smoothstep(petalDelay, petalDelay + 0.35, uGrow) * smoothstep(0.18, 0.55, uBloom);
+
+            float s = (aPetalUv.x - 0.5) * 2.0;
+            float v = aPetalUv.y;
+            vec3 anchor = evalPetalPos(s, v, aLayer, uBloom, aAngle, aSeed);
+            vec3 pu = evalPetalPos(clamp(s + 0.02, -1.0, 1.0), v, aLayer, uBloom, aAngle, aSeed);
+            vec3 pv = evalPetalPos(s, min(1.0, v + 0.02), aLayer, uBloom, aAngle, aSeed);
+            vec3 pNorm = normalize(cross(pv - anchor, pu - anchor) + vec3(0.0, 0.0001, 0.0));
+
+            // Orient slight dome outward from the petal surface
+            vec3 dropLocal = position * vec3(aDropScale, aDropScale * 0.72, aDropScale);
+            vec3 worldPos = anchor + pNorm * (aDropScale * 0.55) + dropLocal;
+
+            vNormalW = normalize(normalMatrix * normalize(normal));
+            vec4 mv = modelViewMatrix * vec4(worldPos, 1.0);
+            vViewPos = -mv.xyz;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTintColor;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+          varying float vVisible;
+          void main() {
+            if (vVisible < 0.02) discard;
+            vec3 N = normalize(vNormalW);
+            vec3 V = normalize(vViewPos);
+            vec3 L1 = normalize(vec3(0.55, 0.85, 0.65));
+            vec3 H = normalize(L1 + V);
+
+            float fresnel = pow(max(0.0001, 1.0 - max(0.0, dot(N, V))), 2.6);
+            float spec = pow(max(0.0001, dot(N, H)), 48.0);
+            float caustic = smoothstep(0.25, 0.95, max(0.0, dot(N, normalize(vec3(-0.3, -0.7, 0.4)))));
+
+            vec3 col = mix(uTintColor * 0.45, vec3(0.95, 0.98, 1.0), fresnel * 0.85);
+            col += vec3(1.0, 0.98, 0.96) * spec * 1.65;
+            col += uTintColor * caustic * 0.35;
+
+            float alpha = clamp((0.28 + fresnel * 0.62 + spec * 0.85) * vVisible, 0.0, 0.95);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      });
+    }
+
+    function createEmeraldTextMaterial(textAtlas, growStart = 0.0, growEnd = 0.45, growAlongY = true) {
+      return new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        transparent: true,
+        uniforms: {
+          uTime: { value: 0 },
+          uGrow: { value: 0 },
+          uTextMap: { value: textAtlas },
+          uDarkCol: { value: new THREE.Color('#092916') },
+          uMidCol: { value: new THREE.Color('#145a2e') },
+          uEdgeCol: { value: new THREE.Color('#34d399') },
+          uGlowBoost: { value: 0.85 },
+          uGrowStart: { value: growStart },
+          uGrowEnd: { value: growEnd },
+          uGrowAlongY: { value: growAlongY ? 1.0 : 0.0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+          void main() {
+            vUv = uv;
+            vNormalW = normalize(normalMatrix * normal);
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vViewPos = -mv.xyz;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uGrow;
+          uniform sampler2D uTextMap;
+          uniform vec3 uDarkCol;
+          uniform vec3 uMidCol;
+          uniform vec3 uEdgeCol;
+          uniform float uGlowBoost;
+          uniform float uGrowStart;
+          uniform float uGrowEnd;
+          uniform float uGrowAlongY;
+
+          varying vec2 vUv;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+
+          void main() {
+            float prog = clamp((uGrow - uGrowStart) / max(0.001, uGrowEnd - uGrowStart), 0.0, 1.0);
+            float axisVal = mix(vUv.x, vUv.y, uGrowAlongY);
+            float head = smoothstep(prog + 0.04, prog - 0.14, axisVal);
+            if (prog < 0.01 || head < 0.02) discard;
+
+            float glyph = texture2D(uTextMap, vUv * vec2(2.6, 5.2)).r;
+            float bodyFill = smoothstep(0.12, 0.85, head);
+            float alpha = max(glyph * head, bodyFill * 0.97);
+            if (alpha < 0.04) discard;
+
+            vec3 N = normalize(vNormalW);
+            if (!gl_FrontFacing) N = -N;
+            vec3 V = normalize(vViewPos);
+            vec3 L = normalize(vec3(0.45, 0.85, 0.55));
+            float ndl = max(0.0, dot(N, L));
+            float fresnel = pow(max(0.0001, 1.0 - abs(dot(N, V))), 2.6);
+
+            vec3 base = mix(uDarkCol, uMidCol, 0.35 + 0.65 * ndl);
+            vec3 col = base + uEdgeCol * fresnel * 0.28 * uGlowBoost;
+            float textGlow = mix(1.25, 0.42, bodyFill) * uGlowBoost;
+            col = mix(col, col * 0.4 + vec3(0.62, 1.0, 0.78) * 0.9, glyph * textGlow);
+
+            // Bright growing leading tip (video-style emerald code climb)
+            float leadSpark = smoothstep(0.18, 0.0, abs(axisVal - prog)) * (1.0 - smoothstep(0.92, 1.0, prog));
+            col += vec3(0.45, 1.0, 0.72) * leadSpark * 0.85;
+
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      });
+    }
+
+    function createSerratedLeafletGeometry(length, width, arch) {
+      const segX = isMobile ? 6 : 10;
+      const segY = isMobile ? 10 : 16;
+      const geo = new THREE.PlaneGeometry(1, 1, segX, segY);
+      const pos = geo.attributes.position;
+
+      for (let i = 0; i < pos.count; i++) {
+        const u = pos.getX(i) + 0.5; // 0..1 across width
+        const v = pos.getY(i) + 0.5; // 0..1 base to tip
+        const s = (u - 0.5) * 2.0;   // -1..1
+
+        // Ovate-elliptic contour with fine serrated margins
+        const baseEnv = Math.sin(Math.pow(Math.max(0.0001, v), 0.78) * Math.PI);
+        const serrate = 1.0 + 0.075 * Math.sin(v * Math.PI * 16.0) * Math.sin(v * Math.PI);
+        const halfW = width * 0.5 * baseEnv * serrate;
+
+        const x = s * halfW;
+        const y = v * length;
+        // Midrib V-fold + graceful downward arch
+        const fold = Math.abs(s) * width * 0.085;
+        const droop = -arch * v * v * length;
+        const z = fold + droop;
+
+        pos.setXYZ(i, x, y, z);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function buildVelvetRedRose() {
+      const roseGroup = new THREE.Group();
+      const theme = ROSE_THEMES[state.currentTheme];
+      const textAtlasRed = createTypographyAtlas(false);
+      const textAtlasGreen = createTypographyAtlas(true);
+      const glyphSheet = createGlyphSpriteSheet();
+
+      // Shared materials
+      const petalMat = createPetalMaterial(textAtlasRed, theme);
+      const petalDewMat = createPetalDewdropMaterial(theme);
+      const stemMat = createEmeraldTextMaterial(textAtlasGreen, 0.0, 0.34, true);
+      const leafMat = createEmeraldTextMaterial(textAtlasGreen, 0.16, 0.52, true);
+      const sepalMat = createEmeraldTextMaterial(textAtlasGreen, 0.28, 0.58, true);
+
+      // Lightweight glossy glass dewdrop material for leaves (avoids costly double-render transmission on mobile)
+      const leafDewMat = new THREE.MeshPhysicalMaterial({
+        color: 0xeafff5,
+        roughness: 0.05,
+        metalness: 0.05,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        transparent: true,
+        opacity: 0.78
+      });
+
+      // ---- 1. 36-PETAL CLASSIC REAL HYBRID-TEA VELVET ROSE COROLLA (INSTANCED) ----
+      const petalCount = 36;
+      const basePetalGeo = new THREE.PlaneGeometry(1, 1, isMobile ? 12 : 22, isMobile ? 14 : 24);
+      const instGeo = new THREE.InstancedBufferGeometry();
+      instGeo.index = basePetalGeo.index;
+      instGeo.attributes.position = basePetalGeo.attributes.position;
+      instGeo.attributes.uv = basePetalGeo.attributes.uv;
+      instGeo.attributes.normal = basePetalGeo.attributes.normal;
+      instGeo.instanceCount = petalCount;
+
+      const aIndex = new Float32Array(petalCount);
+      const aLayer = new Float32Array(petalCount);
+      const aAngle = new Float32Array(petalCount);
+      const aSeed = new Float32Array(petalCount);
+      const goldenAngle = 2.39996323;
+
+      for (let i = 0; i < petalCount; i++) {
+        const k = i / (petalCount - 1);
+        aIndex[i] = i;
+        aLayer[i] = k;
+        aAngle[i] = i * goldenAngle;
+        aSeed[i] = (i * 0.6180339) % 1.0;
+      }
+
+      instGeo.setAttribute('aIndex', new THREE.InstancedBufferAttribute(aIndex, 1));
+      instGeo.setAttribute('aLayer', new THREE.InstancedBufferAttribute(aLayer, 1));
+      instGeo.setAttribute('aAngle', new THREE.InstancedBufferAttribute(aAngle, 1));
+      instGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(aSeed, 1));
+
+      const petalMesh = new THREE.Mesh(instGeo, petalMat);
+      petalMesh.position.set(0, 0.55, 0);
+      petalMesh.frustumCulled = false;
+      roseGroup.add(petalMesh);
+
+      // ---- 1B. PHASE 2: 34 GLASS DEWDROPS ON ROSE PETALS (INSTANCED & BLOOM-SYNCED) ----
+      const dewCount = isMobile ? 22 : 34;
+      const baseDewGeo = new THREE.SphereGeometry(1, isMobile ? 7 : 10, isMobile ? 6 : 8);
+      const dewInstGeo = new THREE.InstancedBufferGeometry();
+      dewInstGeo.index = baseDewGeo.index;
+      dewInstGeo.attributes.position = baseDewGeo.attributes.position;
+      dewInstGeo.attributes.normal = baseDewGeo.attributes.normal;
+      dewInstGeo.instanceCount = dewCount;
+
+      const dLayer = new Float32Array(dewCount);
+      const dAngle = new Float32Array(dewCount);
+      const dSeed = new Float32Array(dewCount);
+      const dPetalUv = new Float32Array(dewCount * 2);
+      const dScale = new Float32Array(dewCount);
+
+      for (let i = 0; i < dewCount; i++) {
+        // Place dewdrops on mid & outer petals where they catch light cleanly
+        const pIdx = Math.min(petalCount - 1, Math.floor(10 + (i / dewCount) * (petalCount - 10)));
+        dLayer[i] = aLayer[pIdx];
+        dAngle[i] = aAngle[pIdx];
+        dSeed[i] = aSeed[pIdx];
+        dPetalUv[i * 2 + 0] = 0.25 + ((i * 0.37) % 0.5);
+        dPetalUv[i * 2 + 1] = 0.45 + ((i * 0.29) % 0.42);
+        dScale[i] = 0.022 + ((i * 0.19) % 0.024);
+      }
+
+      dewInstGeo.setAttribute('aLayer', new THREE.InstancedBufferAttribute(dLayer, 1));
+      dewInstGeo.setAttribute('aAngle', new THREE.InstancedBufferAttribute(dAngle, 1));
+      dewInstGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(dSeed, 1));
+      dewInstGeo.setAttribute('aPetalUv', new THREE.InstancedBufferAttribute(dPetalUv, 2));
+      dewInstGeo.setAttribute('aDropScale', new THREE.InstancedBufferAttribute(dScale, 1));
+
+      const petalDewMesh = new THREE.Mesh(dewInstGeo, petalDewMat);
+      petalDewMesh.position.set(0, 0.55, 0);
+      petalDewMesh.frustumCulled = false;
+      roseGroup.add(petalDewMesh);
+
+      // ---- 2. REPRODUCTIVE CORE (OVARY, STYLES, STIGMAS & 48 GOLDEN STAMENS) ----
+      const coreGroup = new THREE.Group();
+      coreGroup.position.set(0, 0.56, 0);
+
+      const ovaryMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 12, 10),
+        new THREE.MeshStandardMaterial({ color: 0xb7d98e, roughness: 0.6 })
+      );
+      ovaryMesh.position.y = -0.14;
+      coreGroup.add(ovaryMesh);
+
+      const stigmaMat = new THREE.MeshStandardMaterial({
+        color: 0xfde047,
+        emissive: 0xca8a04,
+        emissiveIntensity: 0.45,
+        roughness: 0.4
+      });
+      const filamentMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.5 });
+
+      // Central stigma cluster rising through hypanthium throat
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const r = 0.015 + (i % 3) * 0.014;
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.004, 0.16, 5), filamentMat);
+        st.position.set(Math.cos(a) * r, -0.02, Math.sin(a) * r);
+        coreGroup.add(st);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), stigmaMat);
+        cap.position.set(Math.cos(a) * r, 0.065, Math.sin(a) * r);
+        coreGroup.add(cap);
+      }
+
+      // 48 free golden stamens encircling the throat
+      const stamenCount = isMobile ? 28 : 48;
+      const filGeo = new THREE.CylinderGeometry(0.003, 0.004, 0.17, 4);
+      const antGeo = new THREE.SphereGeometry(0.012, 6, 5);
+      antGeo.scale(1.3, 0.85, 0.85);
+      for (let i = 0; i < stamenCount; i++) {
+        const ring = i < stamenCount * 0.5 ? 0.065 : 0.095;
+        const ang = (i / stamenCount) * Math.PI * 2 * 2.0 + (ring * 7.0);
+        const sGrp = new THREE.Group();
+        sGrp.position.set(Math.cos(ang) * ring, 0.01, Math.sin(ang) * ring);
+        sGrp.rotation.z = -Math.cos(ang) * 0.28;
+        sGrp.rotation.x = Math.sin(ang) * 0.28;
+        const fil = new THREE.Mesh(filGeo, filamentMat);
+        fil.position.y = 0.08;
+        const ant = new THREE.Mesh(antGeo, stigmaMat);
+        ant.position.y = 0.17;
+        sGrp.add(fil, ant);
+        coreGroup.add(sGrp);
+      }
+      roseGroup.add(coreGroup);
+
+      // ---- 3. URN-SHAPED RECEPTACLE / HYPANTHIUM & 5 REFLEXING SEPALS (CALYX) ----
+      const hypPoints = [
+        new THREE.Vector2(0.056, -0.24),
+        new THREE.Vector2(0.115, -0.14),
+        new THREE.Vector2(0.165, -0.04),
+        new THREE.Vector2(0.158, 0.05),
+        new THREE.Vector2(0.125, 0.11)
+      ];
+      const receptacleMesh = new THREE.Mesh(
+        new THREE.LatheGeometry(hypPoints, isMobile ? 12 : 18),
+        sepalMat
+      );
+      receptacleMesh.position.set(0, 0.45, 0);
+      roseGroup.add(receptacleMesh);
+
+      const sepalPivots = [];
+      const sepalGeo = createSerratedLeafletGeometry(0.62, 0.22, 0.18);
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2 + 0.35;
+        const pivot = new THREE.Group();
+        pivot.position.set(Math.sin(ang) * 0.14, 0.52, Math.cos(ang) * 0.14);
+        pivot.rotation.y = ang;
+        const sepMesh = new THREE.Mesh(sepalGeo, sepalMat);
+        sepMesh.rotation.x = 0.22; // clasped upright in bud; animated downward during bloom
+        pivot.add(sepMesh);
+        roseGroup.add(pivot);
+        sepalPivots.push({ pivot, mesh: sepMesh, baseAngle: ang });
+      }
+
+      // ---- 4. CURVED PEDICEL, FLOWERING BRANCH & MAIN STEM ----
+      const stemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.06, -2.55, -0.04),
+        new THREE.Vector3(-0.08, -1.75, 0.05),
+        new THREE.Vector3(0.05, -0.95, 0.03),
+        new THREE.Vector3(-0.03, -0.25, -0.02),
+        new THREE.Vector3(0.0, 0.25, 0.0)
+      ]);
+      const stemSegs = isMobile ? 28 : 48;
+      const stemGeo = new THREE.TubeGeometry(stemCurve, stemSegs, 0.064, isMobile ? 8 : 12, false);
+      // Taper pedicel slightly narrower near the flower head and thicker near the lower main stem
+      const sPos = stemGeo.attributes.position;
+      const sUv = stemGeo.attributes.uv;
+      for (let i = 0; i < sPos.count; i++) {
+        const t = sUv.getX(i); // 0 bottom -> 1 top
+        const center = stemCurve.getPointAt(Math.min(1, Math.max(0, t)));
+        const taper = 1.24 - 0.36 * t;
+        const dx = (sPos.getX(i) - center.x) * taper;
+        const dy = (sPos.getY(i) - center.y) * taper;
+        const dz = (sPos.getZ(i) - center.z) * taper;
+        sPos.setXYZ(i, center.x + dx, center.y + dy, center.z + dz);
+        // Remap UV so y runs bottom-to-top for bottom-up character climb
+        sUv.setXY(i, sUv.getY(i), t);
+      }
+      stemGeo.computeVertexNormals();
+      const stemMesh = new THREE.Mesh(stemGeo, stemMat);
+      roseGroup.add(stemMesh);
+
+      // ---- 5. RECURVED ROSE PRICKLES (THORNS) ON INTERNODES ----
+      const thornMat = new THREE.MeshStandardMaterial({
+        color: 0x6b212a,
+        roughness: 0.55,
+        metalness: 0.08
+      });
+      const thornGeo = new THREE.ConeGeometry(0.032, 0.13, 6);
+      thornGeo.scale(0.55, 1.0, 1.25); // laterally flattened botanical rose prickle
+      const thornTs = [0.16, 0.30, 0.44, 0.58, 0.72, 0.84];
+      thornTs.forEach((t, idx) => {
+        const pt = stemCurve.getPointAt(t);
+        const ang = idx * 2.15 + 0.6;
+        const thorn = new THREE.Mesh(thornGeo, thornMat);
+        thorn.position.set(pt.x + Math.cos(ang) * 0.068, pt.y, pt.z + Math.sin(ang) * 0.068);
+        thorn.rotation.y = -ang;
+        thorn.rotation.z = -1.78; // hooked slightly downward
+        roseGroup.add(thorn);
+      });
+
+      // ---- 6. LATERAL AXILLARY FLOWER BUD ----
+      const budNode = stemCurve.getPointAt(0.76);
+      const budGroup = new THREE.Group();
+      budGroup.position.copy(budNode);
+      const budStemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.32, 0.24, 0.14),
+        new THREE.Vector3(0.52, 0.56, 0.20)
+      ]);
+      const budStem = new THREE.Mesh(new THREE.TubeGeometry(budStemCurve, 12, 0.026, 6, false), stemMat);
+      budGroup.add(budStem);
+
+      const budHead = new THREE.Group();
+      budHead.position.set(0.52, 0.58, 0.20);
+      budHead.rotation.z = -0.34;
+      budHead.rotation.x = 0.15;
+      const budCoreMat = new THREE.MeshStandardMaterial({
+        color: theme.mid,
+        emissive: theme.base,
+        emissiveIntensity: 0.35,
+        roughness: 0.48
+      });
+      const budCore = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.32, 10), budCoreMat);
+      budCore.position.y = 0.14;
+      budHead.add(budCore);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        const bSep = new THREE.Mesh(createSerratedLeafletGeometry(0.28, 0.10, -0.14), sepalMat);
+        bSep.position.set(Math.sin(a) * 0.06, 0.0, Math.cos(a) * 0.06);
+        bSep.rotation.y = a;
+        bSep.rotation.x = -0.18;
+        budHead.add(bSep);
+      }
+      budGroup.add(budHead);
+      roseGroup.add(budGroup);
+
+      // ---- 7. THREE TRIFOLIATE (3-LEAFLET) COMPOUND LEAVES WITH DEWDROPS ----
+      function createTrifoliateLeaf(stemT, yawAngle, scaleFactor) {
+        const nodePt = stemCurve.getPointAt(stemT);
+        const grp = new THREE.Group();
+        grp.position.copy(nodePt);
+        grp.rotation.y = yawAngle;
+        grp.scale.setScalar(scaleFactor);
+
+        // Petiole & rachis
+        const petCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0.32, 0.12, 0.04),
+          new THREE.Vector3(0.66, 0.06, 0.02)
+        ]);
+        const petMesh = new THREE.Mesh(new THREE.TubeGeometry(petCurve, 10, 0.018, 6, false), leafMat);
+        grp.add(petMesh);
+
+        // Terminal leaflet (largest, at apex of rachis)
+        const termGeo = createSerratedLeafletGeometry(0.76, 0.42, 0.18);
+        const termMesh = new THREE.Mesh(termGeo, leafMat);
+        termMesh.position.set(0.64, 0.06, 0.02);
+        termMesh.rotation.z = -1.32;
+        grp.add(termMesh);
+
+        // Opposite paired lateral leaflets
+        const latGeo = createSerratedLeafletGeometry(0.56, 0.31, 0.14);
+        const leftLeaf = new THREE.Mesh(latGeo, leafMat);
+        leftLeaf.position.set(0.36, 0.11, 0.03);
+        leftLeaf.rotation.set(0.62, 0.35, -1.12);
+        grp.add(leftLeaf);
+
+        const rightLeaf = new THREE.Mesh(latGeo, leafMat);
+        rightLeaf.position.set(0.36, 0.11, 0.03);
+        rightLeaf.rotation.set(-0.62, -0.35, -1.12);
+        grp.add(rightLeaf);
+
+        // Phase 2: Morning glass dewdrops on leaflets
+        const dropGeo = new THREE.SphereGeometry(0.024, 8, 6);
+        dropGeo.scale(1.0, 0.62, 1.0);
+        const dropCoords = [
+          [0.92, 0.06, 0.04],
+          [1.12, -0.02, -0.03],
+          [0.44, 0.16, 0.24],
+          [0.46, 0.15, -0.22]
+        ];
+        dropCoords.forEach(([dx, dy, dz], idx) => {
+          const d = new THREE.Mesh(dropGeo, leafDewMat);
+          d.position.set(dx, dy, dz);
+          d.scale.multiplyScalar(0.8 + (idx % 2) * 0.35);
+          grp.add(d);
+        });
+
+        return { group: grp };
+      }
+
+      const leaf1 = createTrifoliateLeaf(0.62, 0.25, 1.02);
+      const leaf2 = createTrifoliateLeaf(0.45, Math.PI + 0.45, 1.10);
+      const leaf3 = createTrifoliateLeaf(0.28, -0.95, 1.05);
+      roseGroup.add(leaf1.group, leaf2.group, leaf3.group);
+
+      // ---- 8. CONVERGING 117-LANGUAGE WORD SWARM (GALAXY -> ROSE ASSEMBLY) ----
+      const swarmCount = isMobile ? 420 : 880;
+      const swGeo = new THREE.BufferGeometry();
+      const swStart = new Float32Array(swarmCount * 3);
+      const swTarget = new Float32Array(swarmCount * 3);
+      const swCell = new Float32Array(swarmCount);
+      const swSeed = new Float32Array(swarmCount);
+      const swIsGreen = new Float32Array(swarmCount);
+
+      for (let i = 0; i < swarmCount; i++) {
+        // Galaxy spiral starting position
+        const r0 = 3.2 + Math.random() * 5.8;
+        const th0 = Math.random() * Math.PI * 2;
+        const y0 = (Math.random() - 0.5) * 6.5;
+        swStart[i * 3 + 0] = Math.cos(th0) * r0;
+        swStart[i * 3 + 1] = y0;
+        swStart[i * 3 + 2] = Math.sin(th0) * r0;
+
+        // Target either green stem/leaves (35%) or crimson rose head (65%)
+        const green = i < swarmCount * 0.35;
+        swIsGreen[i] = green ? 1.0 : 0.0;
+        if (green) {
+          const t = Math.random();
+          const pt = stemCurve.getPointAt(t);
+          const spread = (Math.random() < 0.45) ? 0.85 : 0.14;
+          const a = Math.random() * Math.PI * 2;
+          swTarget[i * 3 + 0] = pt.x + Math.cos(a) * spread * Math.random();
+          swTarget[i * 3 + 1] = pt.y + (Math.random() - 0.5) * 0.25;
+          swTarget[i * 3 + 2] = pt.z + Math.sin(a) * spread * Math.random();
+        } else {
+          const rr = 0.12 + Math.pow(Math.random(), 0.7) * 0.92;
+          const aa = Math.random() * Math.PI * 2;
+          swTarget[i * 3 + 0] = Math.cos(aa) * rr;
+          swTarget[i * 3 + 1] = 0.55 + Math.random() * 0.95;
+          swTarget[i * 3 + 2] = Math.sin(aa) * rr;
+        }
+        swCell[i] = Math.floor(Math.random() * 64);
+        swSeed[i] = Math.random();
+      }
+
+      swGeo.setAttribute('position', new THREE.BufferAttribute(swStart, 3));
+      swGeo.setAttribute('aTarget', new THREE.BufferAttribute(swTarget, 3));
+      swGeo.setAttribute('aCell', new THREE.BufferAttribute(swCell, 1));
+      swGeo.setAttribute('aSeed', new THREE.BufferAttribute(swSeed, 1));
+      swGeo.setAttribute('aIsGreen', new THREE.BufferAttribute(swIsGreen, 1));
+
+      const swarmMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uAssemble: { value: 0 },
+          uPixelRatio: { value: getEffectivePixelRatio() },
+          uGlyphMap: { value: glyphSheet },
+          uRedCol: { value: theme.rim.clone() },
+          uGreenCol: { value: new THREE.Color('#6ee7b7') }
+        },
+        vertexShader: `
+          attribute vec3 aTarget;
+          attribute float aCell;
+          attribute float aSeed;
+          attribute float aIsGreen;
+
+          uniform float uTime;
+          uniform float uAssemble;
+          uniform float uPixelRatio;
+
+          varying float vCell;
+          varying float vAlpha;
+          varying float vIsGreen;
+
+          void main() {
+            vCell = aCell;
+            vIsGreen = aIsGreen;
+            float delay = aIsGreen > 0.5 ? aSeed * 0.25 : 0.18 + aSeed * 0.35;
+            float t = clamp((uAssemble - delay) / 0.52, 0.0, 1.0);
+            float ease = t * t * (3.0 - 2.0 * t);
+
+            // Spiral vortex pull into the exact rose anatomy
+            float swirlAngle = (1.0 - ease) * (2.6 + aSeed * 2.0);
+            float ca = cos(swirlAngle);
+            float sa = sin(swirlAngle);
+            vec3 p0 = vec3(position.x * ca - position.z * sa, position.y, position.x * sa + position.z * ca);
+            vec3 p = mix(p0, aTarget, ease);
+
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            float dist = max(1.0, -mv.z);
+            gl_PointSize = clamp((16.0 + aSeed * 18.0) * uPixelRatio * (5.2 / dist), 3.0, 34.0);
+
+            // Fade smoothly once absorbed into the sculpted petals & stem
+            float fadeIn = smoothstep(0.0, 0.12, uAssemble);
+            float fadeOut = 1.0 - smoothstep(0.76, 1.0, ease);
+            vAlpha = fadeIn * fadeOut * 0.88;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uGlyphMap;
+          uniform vec3 uRedCol;
+          uniform vec3 uGreenCol;
+          varying float vCell;
+          varying float vAlpha;
+          varying float vIsGreen;
+
+          void main() {
+            if (vAlpha < 0.02) discard;
+            float colIdx = mod(vCell, 8.0);
+            float rowIdx = floor(vCell / 8.0);
+            vec2 cellUv = (vec2(colIdx, 7.0 - rowIdx) + gl_PointCoord) / 8.0;
+            vec4 tex = texture2D(uGlyphMap, cellUv);
+            float a = tex.a * vAlpha;
+            if (a < 0.03) discard;
+            vec3 col = mix(uRedCol, uGreenCol, vIsGreen);
+            gl_FragColor = vec4(col * 1.15, a);
+          }
+        `
+      });
+
+      const swarmPoints = new THREE.Points(swGeo, swarmMat);
+      swarmPoints.frustumCulled = false;
+      roseGroup.add(swarmPoints);
+
+      // ---- 9. RELEASING GLYPHS (VIDEO-STYLE PEELING & RISING CHARACTERS AFTER BLOOM) ----
+      const driftCount = isMobile ? 220 : 460;
+      const drGeo = new THREE.BufferGeometry();
+      const drPos = new Float32Array(driftCount * 3);
+      const drNorm = new Float32Array(driftCount * 3);
+      const drSeed = new Float32Array(driftCount * 3);
+      const drCell = new Float32Array(driftCount);
+      const drIsGreen = new Float32Array(driftCount);
+
+      for (let i = 0; i < driftCount; i++) {
+        const green = i < driftCount * 0.22;
+        drIsGreen[i] = green ? 1.0 : 0.0;
+        if (green) {
+          const t = 0.25 + Math.random() * 0.5;
+          const pt = stemCurve.getPointAt(t);
+          const ang = Math.random() * Math.PI * 2;
+          const rad = 0.25 + Math.random() * 0.65;
+          drPos[i * 3 + 0] = pt.x + Math.cos(ang) * rad;
+          drPos[i * 3 + 1] = pt.y + (Math.random() - 0.5) * 0.2;
+          drPos[i * 3 + 2] = pt.z + Math.sin(ang) * rad;
+          drNorm[i * 3 + 0] = Math.cos(ang);
+          drNorm[i * 3 + 1] = 0.35;
+          drNorm[i * 3 + 2] = Math.sin(ang);
+        } else {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = 0.45 + Math.random() * 0.72;
+          const yy = 0.72 + Math.random() * 0.78;
+          drPos[i * 3 + 0] = Math.cos(ang) * rad;
+          drPos[i * 3 + 1] = yy;
+          drPos[i * 3 + 2] = Math.sin(ang) * rad;
+          drNorm[i * 3 + 0] = Math.cos(ang);
+          drNorm[i * 3 + 1] = 0.45 + Math.random() * 0.4;
+          drNorm[i * 3 + 2] = Math.sin(ang);
+        }
+        drSeed[i * 3 + 0] = Math.random(); // cycle phase
+        drSeed[i * 3 + 1] = 0.65 + Math.random() * 0.75; // speed
+        drSeed[i * 3 + 2] = Math.random() * 6.28; // curl seed
+        drCell[i] = Math.floor(Math.random() * 64);
+      }
+
+      drGeo.setAttribute('position', new THREE.BufferAttribute(drPos, 3));
+      drGeo.setAttribute('aNormal', new THREE.BufferAttribute(drNorm, 3));
+      drGeo.setAttribute('aSeed', new THREE.BufferAttribute(drSeed, 3));
+      drGeo.setAttribute('aCell', new THREE.BufferAttribute(drCell, 1));
+      drGeo.setAttribute('aIsGreen', new THREE.BufferAttribute(drIsGreen, 1));
+
+      const driftMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uDrift: { value: 0 },
+          uPixelRatio: { value: getEffectivePixelRatio() },
+          uGlyphMap: { value: glyphSheet },
+          uRedCol: { value: theme.rim.clone() },
+          uGreenCol: { value: new THREE.Color('#6ee7b7') }
+        },
+        vertexShader: `
+          attribute vec3 aNormal;
+          attribute vec3 aSeed;
+          attribute float aCell;
+          attribute float aIsGreen;
+
+          uniform float uTime;
+          uniform float uDrift;
+          uniform float uPixelRatio;
+
+          varying float vCell;
+          varying float vAlpha;
+          varying float vIsGreen;
+
+          void main() {
+            vCell = aCell;
+            vIsGreen = aIsGreen;
+            float age = fract(aSeed.x + uTime * 0.16 * aSeed.y) * 3.2;
+            float push = 0.18 * age + 0.045 * age * age;
+            float rise = 0.24 * pow(max(0.0001, age), 1.35);
+            vec3 curl = vec3(
+              sin(age * 1.6 + aSeed.z),
+              cos(age * 1.1 + aSeed.z * 0.7) * 0.25,
+              cos(age * 1.5 + aSeed.z * 1.3)
+            ) * 0.16 * age;
+
+            vec3 p = position + normalize(aNormal) * push + vec3(0.0, rise, 0.0) + curl;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            float dist = max(1.0, -mv.z);
+            gl_PointSize = clamp((13.0 + aSeed.y * 12.0) * uPixelRatio * (5.0 / dist), 2.5, 26.0);
+
+            float lifeAlpha = smoothstep(0.0, 0.35, age) * smoothstep(3.2, 1.35, age);
+            vAlpha = lifeAlpha * uDrift * 0.85;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uGlyphMap;
+          uniform vec3 uRedCol;
+          uniform vec3 uGreenCol;
+          varying float vCell;
+          varying float vAlpha;
+          varying float vIsGreen;
+
+          void main() {
+            if (vAlpha < 0.02) discard;
+            float colIdx = mod(vCell, 8.0);
+            float rowIdx = floor(vCell / 8.0);
+            vec2 cellUv = (vec2(colIdx, 7.0 - rowIdx) + gl_PointCoord) / 8.0;
+            vec4 tex = texture2D(uGlyphMap, cellUv);
+            float a = tex.a * vAlpha;
+            if (a < 0.03) discard;
+            vec3 col = mix(uRedCol, uGreenCol, vIsGreen);
+            gl_FragColor = vec4(col * 1.08, a);
+          }
+        `
+      });
+
+      const driftPoints = new THREE.Points(drGeo, driftMat);
+      driftPoints.frustumCulled = false;
+      roseGroup.add(driftPoints);
+
+      // ---- 10. SUBTLE AMBIENT ROSE AURA HALO ----
+      const auraMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uColor: { value: theme.glow.clone() },
+          uStrength: { value: 0.24 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uStrength;
+          varying vec2 vUv;
+          void main() {
+            float d = length(vUv - 0.5) * 2.0;
+            float g = exp(-d * d * 3.8) * uStrength;
+            gl_FragColor = vec4(uColor, g);
+          }
+        `
+      });
+      const auraPlane = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), auraMat);
+      auraPlane.position.set(0, 0.85, -1.35);
+      roseScene.add(auraPlane);
+
+      // ---- 11. ROSE SCENE LIGHTING & PHASE 1 SNOWFALL ----
+      const ambLight = new THREE.AmbientLight(0xffd9e2, 0.65);
+      const keyLight = new THREE.DirectionalLight(0xfff1f2, 1.45);
+      keyLight.position.set(3.5, 5.2, 4.2);
+      const rimLight = new THREE.PointLight(0xff4d6d, 1.25, 14);
+      rimLight.position.set(-2.5, 2.2, -3.0);
+      roseScene.add(ambLight, keyLight, rimLight);
+
+      const roseSnow = createSnowflakeSystem(isMobile ? 220 : 520, {
+        x: 16, y: 14, z: 16, minY: -5.5, minSize: 2.8, maxSize: 6.8
+      });
+      roseScene.add(roseSnow.points);
+
+      roseGroup.position.set(0, 0.15, 0);
+      roseScene.add(roseGroup);
+
+      return {
+        roseGroup,
+        petalMat,
+        petalDewMat,
+        stemMat,
+        leafMat,
+        sepalMat,
+        budCoreMat,
+        sepalPivots,
+        swarmMat,
+        driftMat,
+        auraMat,
+        auraPlane,
+        roseSnow
+      };
+    }
+
+    function applyRoseTheme(themeKey) {
+      const t = ROSE_THEMES[themeKey];
+      if (!t || !roseCtx) return;
+      state.currentTheme = themeKey;
+      roseCtx.petalMat.uniforms.uBaseColor.value.copy(t.base);
+      roseCtx.petalMat.uniforms.uMidColor.value.copy(t.mid);
+      roseCtx.petalMat.uniforms.uTipColor.value.copy(t.tip);
+      roseCtx.petalMat.uniforms.uRimColor.value.copy(t.rim);
+      roseCtx.petalMat.uniforms.uInkColor.value.copy(t.ink);
+      roseCtx.petalDewMat.uniforms.uTintColor.value.copy(t.tip);
+      roseCtx.swarmMat.uniforms.uRedCol.value.copy(t.rim);
+      roseCtx.driftMat.uniforms.uRedCol.value.copy(t.rim);
+      roseCtx.auraMat.uniforms.uColor.value.copy(t.glow);
+      roseCtx.budCoreMat.color.copy(t.mid);
+      roseCtx.budCoreMat.emissive.copy(t.base);
+
+      dom.themeButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.theme === themeKey);
+      });
+    }
+
+    // =========================================================================
+    // 5. PAGE 2: ENDLESS LUSH GREEN DAY-TO-NIGHT 3D FLOWER GARDEN & FIREWORKS
+    // =========================================================================
+    function terrainHeight(x, z) {
+      const r = Math.hypot(x, z);
+      const gentle = Math.sin(x * 0.055) * Math.cos(z * 0.052) * 1.15
+        + Math.sin(x * 0.13 + z * 0.09) * 0.42;
+      // Smoothly lift distant rolling meadow hills near the horizon (zero flat edge)
+      const bowl = Math.max(0, (r - 22.0) * 0.085);
+      const centerFlat = Math.min(1.0, r / 8.0);
+      return gentle * centerFlat + bowl * (0.65 + 0.35 * Math.sin(Math.atan2(z, x) * 5.0));
+    }
+
+    function createCircularTerrainGeometry(radius, radialSegs, ringSegs) {
+      const geo = new THREE.BufferGeometry();
+      const positions = [];
+      const colors = [];
+      const uvs = [];
+      const indices = [];
+
+      const cLow = new THREE.Color('#1f6127');
+      const cMid = new THREE.Color('#2d7e34');
+      const cHill = new THREE.Color('#3a963f');
+      const tmp = new THREE.Color();
+
+      // Center vertex
+      positions.push(0, terrainHeight(0, 0), 0);
+      colors.push(cMid.r, cMid.g, cMid.b);
+      uvs.push(0.5, 0.5);
+
+      for (let ring = 1; ring <= ringSegs; ring++) {
+        const frac = ring / ringSegs;
+        const r = Math.pow(frac, 1.38) * radius;
+        for (let seg = 0; seg < radialSegs; seg++) {
+          const ang = (seg / radialSegs) * Math.PI * 2;
+          const x = Math.cos(ang) * r;
+          const z = Math.sin(ang) * r;
+          const y = terrainHeight(x, z);
+          positions.push(x, y, z);
+          uvs.push(0.5 + x / (radius * 2), 0.5 + z / (radius * 2));
+
+          // Pure vibrant meadow green gradient across hills
+          const n = 0.5 + 0.5 * Math.sin(x * 0.11) * Math.cos(z * 0.11);
+          tmp.copy(cLow).lerp(cMid, n).lerp(cHill, Math.min(1, Math.max(0, (y - 1.0) * 0.16)));
+          colors.push(tmp.r, tmp.g, tmp.b);
+        }
+      }
+
+      // Center fan
+      for (let seg = 0; seg < radialSegs; seg++) {
+        const next = (seg + 1) % radialSegs;
+        indices.push(0, 1 + next, 1 + seg);
+      }
+
+      // Concentric rings
+      for (let ring = 1; ring < ringSegs; ring++) {
+        const rowStart = 1 + (ring - 1) * radialSegs;
+        const nextRowStart = 1 + ring * radialSegs;
+        for (let seg = 0; seg < radialSegs; seg++) {
+          const next = (seg + 1) % radialSegs;
+          const a = rowStart + seg;
+          const b = rowStart + next;
+          const c = nextRowStart + seg;
+          const d = nextRowStart + next;
+          indices.push(a, b, d);
+          indices.push(a, d, c);
+        }
+      }
+
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createFlowerTemplateGeometry(shapeType) {
+      const positions = [];
+      const normals = [];
+      const types = []; // 0 = stem/leaf/calyx (green), 1 = petals (vibrant own-color glow), 2 = pollen center
+
+      const vA = new THREE.Vector3();
+      const vB = new THREE.Vector3();
+      const vC = new THREE.Vector3();
+      const nTmp = new THREE.Vector3();
+
+      function pushTri(ax, ay, az, bx, by, bz, cx, cy, cz, t) {
+        vA.set(ax, ay, az);
+        vB.set(bx, by, bz);
+        vC.set(cx, cy, cz);
+        nTmp.subVectors(vB, vA).cross(new THREE.Vector3().subVectors(vC, vA)).normalize();
+        if (nTmp.lengthSq() < 0.0001) nTmp.set(0, 1, 0);
+        positions.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+        normals.push(nTmp.x, nTmp.y, nTmp.z, nTmp.x, nTmp.y, nTmp.z, nTmp.x, nTmp.y, nTmp.z);
+        types.push(t, t, t);
+      }
+
+      function addBlade(originY, yaw, pitch, len, wid, bend, partType) {
+        const segY = isMobile ? 2 : 3;
+        const cy = Math.cos(yaw);
+        const sy = Math.sin(yaw);
+        const cp = Math.cos(pitch);
+        const sp = Math.sin(pitch);
+
+        function pt(u, v) {
+          const w = Math.sin(Math.pow(Math.max(0.001, v), 0.72) * Math.PI) * wid * 0.5;
+          const lx = u * w;
+          const ly = v * len;
+          const lz = bend * v * v * len;
+          // Rotate by pitch around X, then yaw around Y
+          const ry = ly * cp - lz * sp;
+          const rz = ly * sp + lz * cp;
+          return [
+            lx * cy + rz * sy,
+            originY + ry,
+            -lx * sy + rz * cy
+          ];
+        }
+
+        for (let i = 0; i < segY; i++) {
+          const v0 = i / segY;
+          const v1 = (i + 1) / segY;
+          const p00 = pt(-1, v0);
+          const p10 = pt(1, v0);
+          const p01 = pt(-1, v1);
+          const p11 = pt(1, v1);
+          pushTri(p00[0], p00[1], p00[2], p10[0], p10[1], p10[2], p11[0], p11[1], p11[2], partType);
+          pushTri(p00[0], p00[1], p00[2], p11[0], p11[1], p11[2], p01[0], p01[1], p01[2], partType);
+        }
+      }
+
+      // 1. Central slender stem (crossed blades for crisp 360° visibility)
+      const stemH = shapeType === 3 ? 0.68 : 0.56;
+      addBlade(0.0, 0.0, 0.0, stemH, 0.048, 0.04, 0);
+      addBlade(0.0, Math.PI * 0.5, 0.0, stemH, 0.048, -0.04, 0);
+
+      // 2. 8 Sculpted Botanical Leaves (5 arching basal rosette + 3 upper stem leaves)
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2 + 0.25;
+        addBlade(0.04, ang, 0.88, 0.34, 0.14, 0.32, 0);
+      }
+      for (let i = 0; i < 3; i++) {
+        const ang = (i / 3) * Math.PI * 2 + 0.75;
+        addBlade(0.22 + i * 0.08, ang, 0.72, 0.25, 0.11, 0.24, 0);
+      }
+
+      // 3. Green calyx cup directly beneath petals
+      for (let i = 0; i < 4; i++) {
+        addBlade(stemH - 0.04, (i / 4) * Math.PI * 2, 0.65, 0.11, 0.07, 0.15, 0);
+      }
+
+      // 4. Detailed Sculpted Flower Head by Botanical Shape Type
+      if (shapeType === 0) {
+        // Rose / Peony: 7 outer flared cupped petals + 5 inner petals + spiral heart
+        for (let i = 0; i < 7; i++) {
+          addBlade(stemH, (i / 7) * Math.PI * 2, 0.76, 0.26, 0.20, 0.22, 1);
+        }
+        for (let i = 0; i < 5; i++) {
+          addBlade(stemH + 0.02, (i / 5) * Math.PI * 2 + 0.35, 0.38, 0.19, 0.15, -0.12, 1);
+        }
+        addBlade(stemH + 0.03, 0.0, 0.10, 0.12, 0.10, -0.1, 2);
+      } else if (shapeType === 1) {
+        // Daisy / Cosmos: 10 radiating sculpted petals + golden pollen dome
+        for (let i = 0; i < 10; i++) {
+          addBlade(stemH, (i / 10) * Math.PI * 2, 1.24, 0.28, 0.095, 0.12, 1);
+        }
+        for (let i = 0; i < 3; i++) {
+          addBlade(stemH + 0.02, (i / 3) * Math.PI, 0.18, 0.09, 0.11, 0.0, 2);
+        }
+      } else if (shapeType === 2) {
+        // Tulip / Lily: 3 outer + 3 inner overlapping curved petals + golden stamen core
+        for (let i = 0; i < 3; i++) {
+          addBlade(stemH - 0.01, (i / 3) * Math.PI * 2, 0.56, 0.31, 0.17, -0.18, 1);
+          addBlade(stemH, (i / 3) * Math.PI * 2 + Math.PI / 3, 0.34, 0.28, 0.15, -0.22, 1);
+        }
+        addBlade(stemH + 0.03, 0.0, 0.06, 0.15, 0.07, 0.0, 2);
+      } else {
+        // Lavender / Lupine Spire: 10 spiraling florets up the upper stalk
+        for (let i = 0; i < 10; i++) {
+          const fy = 0.34 + (i / 9) * 0.38;
+          const sc = 1.0 - (i / 10) * 0.42;
+          addBlade(fy, i * 2.39996, 0.85, 0.15 * sc, 0.11 * sc, 0.18, 1);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      geo.setAttribute('aPartType', new THREE.Float32BufferAttribute(types, 1));
+      return geo;
+    }
+
+    function createCloudCalligraphyCanvas() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width = 1024;
+      tmpCanvas.height = 320;
+      const tctx = tmpCanvas.getContext('2d');
+
+      function fitFontSize(context, text, baseSize, maxWidth, fontFace) {
+        let sz = baseSize;
+        context.font = `600 ${sz}px ${fontFace}`;
+        while (context.measureText(text).width > maxWidth && sz > 22) {
+          sz -= 2;
+          context.font = `600 ${sz}px ${fontFace}`;
+        }
+        return sz;
+      }
+
+      function renderMessage(topText, bottomText) {
+        ctx.clearRect(0, 0, 1024, 320);
+        tctx.clearRect(0, 0, 1024, 320);
+
+        const fontFace = '"Playfair Display", "Noto Serif KR", Georgia, serif';
+        tctx.textAlign = 'center';
+        tctx.textBaseline = 'middle';
+        tctx.fillStyle = '#ffffff';
+
+        const topSize = fitFontSize(tctx, topText, 50, 920, fontFace);
+        tctx.font = `600 ${topSize}px ${fontFace}`;
+        tctx.fillText(topText, 512, bottomText ? 118 : 160);
+
+        let botSize = 36;
+        if (bottomText) {
+          botSize = fitFontSize(tctx, bottomText, 36, 920, fontFace);
+          tctx.font = `italic 500 ${botSize}px ${fontFace}`;
+          tctx.fillText(bottomText, 512, 206);
+        }
+
+        // Paint luminous soft cloud puffs exactly along every letter stroke
+        const data = tctx.getImageData(0, 0, 1024, 320).data;
+        const puffStep = isMobile ? 9 : 5;
+        for (let y = 0; y < 320; y += puffStep) {
+          for (let x = 0; x < 1024; x += puffStep) {
+            if (data[(y * 1024 + x) * 4 + 3] > 140) {
+              const r = puffStep * 1.45;
+              const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+              grad.addColorStop(0, 'rgba(255, 246, 232, 0.28)');
+              grad.addColorStop(1, 'rgba(255, 215, 235, 0.0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(x, y, r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Crisp readable starlight calligraphy core on top of cloud mist
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(253, 186, 116, 0.85)';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#fff9f0';
+        ctx.font = `600 ${topSize}px ${fontFace}`;
+        ctx.fillText(topText, 512, bottomText ? 118 : 160);
+
+        if (bottomText) {
+          ctx.shadowColor = 'rgba(244, 114, 182, 0.72)';
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = '#ffe4ef';
+          ctx.font = `italic 500 ${botSize}px ${fontFace}`;
+          ctx.fillText(bottomText, 512, 206);
+        }
+        texture.needsUpdate = true;
+      }
+
+      return { texture, renderMessage };
+    }
+
+    function createSmokeCalligraphySystem(textStr) {
+      const c = document.createElement('canvas');
+      c.width = 768;
+      c.height = 200;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'italic 600 94px "Great Vibes", "Playfair Display", Georgia, serif';
+      ctx.fillText(textStr, 384, 104);
+
+      const img = ctx.getImageData(0, 0, 768, 200).data;
+      const pts = [];
+      const step = isMobile ? 5 : 3;
+      for (let y = 0; y < 200; y += step) {
+        for (let x = 0; x < 768; x += step) {
+          if (img[(y * 768 + x) * 4] > 120) {
+            pts.push([
+              (x / 768 - 0.5) * 16.0,
+              (0.5 - y / 200) * 4.2,
+              (Math.random() - 0.5) * 0.35
+            ]);
+          }
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(pts.length * 3);
+      const seed = new Float32Array(pts.length * 3);
+      for (let i = 0; i < pts.length; i++) {
+        pos[i * 3 + 0] = pts[i][0];
+        pos[i * 3 + 1] = pts[i][1];
+        pos[i * 3 + 2] = pts[i][2];
+        seed[i * 3 + 0] = Math.random();
+        seed[i * 3 + 1] = Math.random() * Math.PI * 2;
+        seed[i * 3 + 2] = 0.6 + Math.random() * 0.8;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 3));
+
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 0 },
+          uPixelRatio: { value: getEffectivePixelRatio() }
+        },
+        vertexShader: `
+          attribute vec3 aSeed;
+          uniform float uTime;
+          uniform float uOpacity;
+          uniform float uPixelRatio;
+          varying float vGlow;
+          void main() {
+            vec3 p = position;
+            float drift = (1.0 - uOpacity) * 1.4;
+            p.x += sin(uTime * 1.2 + aSeed.y) * (0.06 + drift * 0.35);
+            p.y += cos(uTime * 1.1 + aSeed.y) * 0.06 + drift * 0.55;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            float dist = max(1.0, -mv.z);
+            gl_PointSize = clamp((7.5 + aSeed.z * 6.5) * uPixelRatio * (18.0 / dist), 2.0, 20.0);
+            vGlow = 0.65 + 0.35 * sin(uTime * 2.5 + aSeed.y);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uOpacity;
+          varying float vGlow;
+          void main() {
+            vec2 uv = gl_PointCoord * 2.0 - 1.0;
+            float r = length(uv);
+            if (r > 1.0) discard;
+            float a = exp(-r * r * 3.2) * uOpacity * vGlow;
+            vec3 col = mix(vec3(1.0, 0.84, 0.58), vec3(1.0, 0.96, 0.98), exp(-r * r * 6.0));
+            gl_FragColor = vec4(col, a);
+          }
+        `
+      });
+
+      const points = new THREE.Points(geo, mat);
+      points.frustumCulled = false;
+      return { points, mat };
+    }
+
+    function createGardenFireworksSystem(parentGroup) {
+      const slotCount = isMobile ? 4 : 6;
+      const sparksPerBurst = isMobile ? 75 : 130;
+      const palette = [
+        new THREE.Color('#ff3b6b'),
+        new THREE.Color('#fbbf24'),
+        new THREE.Color('#38bdf8'),
+        new THREE.Color('#c084fc'),
+        new THREE.Color('#4ade80'),
+        new THREE.Color('#fb7185')
+      ];
+
+      const slots = [];
+      for (let s = 0; s < slotCount; s++) {
+        const sparkPos = new Float32Array(sparksPerBurst * 3);
+        const sparkVel = new Float32Array(sparksPerBurst * 3);
+        const sparkPhase = new Float32Array(sparksPerBurst);
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+        geo.setAttribute('aPhase', new THREE.BufferAttribute(sparkPhase, 1));
+
+        const mat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uColor: { value: palette[s % palette.length].clone() },
+            uAlpha: { value: 0 },
+            uPixelRatio: { value: getEffectivePixelRatio() }
+          },
+          vertexShader: `
+            attribute float aPhase;
+            uniform float uPixelRatio;
+            varying float vPhase;
+            void main() {
+              vPhase = aPhase;
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              float dist = max(1.0, -mv.z);
+              gl_PointSize = clamp((10.0 + aPhase * 8.0) * uPixelRatio * (26.0 / dist), 2.0, 22.0);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uColor;
+            uniform float uAlpha;
+            varying float vPhase;
+            void main() {
+              vec2 uv = gl_PointCoord * 2.0 - 1.0;
+              float r = length(uv);
+              if (r > 1.0) discard;
+              float core = exp(-r * r * 5.2);
+              vec3 col = mix(uColor, vec3(1.0, 0.98, 0.92), core * 0.72);
+              gl_FragColor = vec4(col * 1.45, core * uAlpha * (0.55 + 0.45 * vPhase));
+            }
+          `
+        });
+
+        const points = new THREE.Points(geo, mat);
+        points.frustumCulled = false;
+        parentGroup.add(points);
+
+        slots.push({
+          active: false,
+          age: 0,
+          life: 2.8,
+          points,
+          geo,
+          mat,
+          vel: sparkVel,
+          sparkPos,
+          sparkPhase
+        });
+      }
+
+      function clearAll() {
+        for (let i = 0; i < slots.length; i++) {
+          slots[i].active = false;
+          slots[i].mat.uniforms.uAlpha.value = 0;
+        }
+      }
+
+      function launchOne(offsetX = 0, originVec = null) {
+        const slot = slots.find((sl) => !sl.active) || slots[0];
+        slot.active = true;
+        slot.age = 0;
+        slot.life = 2.4 + Math.random() * 1.1;
+
+        const baseX = originVec ? originVec.x + offsetX : offsetX + (Math.random() - 0.5) * 14.0;
+        const baseY = originVec ? originVec.y + 4.5 + Math.random() * 6.5 : 15.0 + Math.random() * 8.0;
+        const baseZ = originVec ? originVec.z + (Math.random() - 0.5) * 6.0 : -32.0 + (Math.random() - 0.5) * 10.0;
+
+        const col = palette[Math.floor(Math.random() * palette.length)];
+        slot.mat.uniforms.uColor.value.copy(col);
+
+        const isRing = Math.random() < 0.35;
+        for (let i = 0; i < sparksPerBurst; i++) {
+          slot.sparkPos[i * 3 + 0] = baseX;
+          slot.sparkPos[i * 3 + 1] = baseY;
+          slot.sparkPos[i * 3 + 2] = baseZ;
+
+          const spd = 4.5 + Math.random() * 6.5;
+          if (isRing) {
+            const ang = (i / sparksPerBurst) * Math.PI * 2;
+            slot.vel[i * 3 + 0] = Math.cos(ang) * spd;
+            slot.vel[i * 3 + 1] = Math.sin(ang) * spd * 0.85;
+            slot.vel[i * 3 + 2] = (Math.random() - 0.5) * 1.8;
+          } else {
+            const u = Math.random() * 2 - 1;
+            const phi = Math.random() * Math.PI * 2;
+            const sr = Math.sqrt(Math.max(0, 1 - u * u));
+            slot.vel[i * 3 + 0] = sr * Math.cos(phi) * spd;
+            slot.vel[i * 3 + 1] = u * spd;
+            slot.vel[i * 3 + 2] = sr * Math.sin(phi) * spd;
+          }
+          slot.sparkPhase[i] = 0.4 + Math.random() * 0.6;
+        }
+        slot.geo.attributes.position.needsUpdate = true;
+        slot.geo.attributes.aPhase.needsUpdate = true;
+      }
+
+      function update(dt) {
+        for (let s = 0; s < slots.length; s++) {
+          const sl = slots[s];
+          if (!sl.active) continue;
+          sl.age += dt;
+          if (sl.age >= sl.life) {
+            sl.active = false;
+            sl.mat.uniforms.uAlpha.value = 0;
+            continue;
+          }
+          const drag = Math.pow(0.28, dt);
+          for (let i = 0; i < sparksPerBurst; i++) {
+            sl.vel[i * 3 + 0] *= drag;
+            sl.vel[i * 3 + 1] = sl.vel[i * 3 + 1] * drag - 2.6 * dt;
+            sl.vel[i * 3 + 2] *= drag;
+            sl.sparkPos[i * 3 + 0] += sl.vel[i * 3 + 0] * dt;
+            sl.sparkPos[i * 3 + 1] += sl.vel[i * 3 + 1] * dt;
+            sl.sparkPos[i * 3 + 2] += sl.vel[i * 3 + 2] * dt;
+          }
+          sl.geo.attributes.position.needsUpdate = true;
+          const p = sl.age / sl.life;
+          sl.mat.uniforms.uAlpha.value = Math.sin(Math.min(1, p * 4.0) * Math.PI * 0.5) * (1.0 - p * p);
+        }
+      }
+
+      return { launchOne, update, clearAll };
+    }
+
+    function buildGardenScene() {
+      // ---- 1. SKY DOME (GOLDEN DAY -> SUNSET -> STARRY NIGHT) ----
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          uNight: { value: 0 },
+          uSunset: { value: 0 },
+          uZenithDay: { value: new THREE.Color('#2563eb') },
+          uHorizDay: { value: new THREE.Color('#fde68a') },
+          uZenithSunset: { value: new THREE.Color('#3b1c5a') },
+          uHorizSunset: { value: new THREE.Color('#fb7185') },
+          uZenithNight: { value: new THREE.Color('#020512') },
+          uHorizNight: { value: new THREE.Color('#0d1633') }
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uNight;
+          uniform float uSunset;
+          uniform vec3 uZenithDay;
+          uniform vec3 uHorizDay;
+          uniform vec3 uZenithSunset;
+          uniform vec3 uHorizSunset;
+          uniform vec3 uZenithNight;
+          uniform vec3 uHorizNight;
+          varying vec3 vWorldPos;
+          void main() {
+            vec3 dir = normalize(vWorldPos);
+            float h = clamp(dir.y * 1.15 + 0.08, 0.0, 1.0);
+            vec3 zCol = mix(uZenithDay, uZenithSunset, uSunset);
+            zCol = mix(zCol, uZenithNight, uNight);
+            vec3 hCol = mix(uHorizDay, uHorizSunset, uSunset);
+            hCol = mix(hCol, uHorizNight, uNight);
+            vec3 col = mix(hCol, zCol, pow(max(0.0001, h), 0.55));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(210, 28, 18), skyMat);
+      gardenScene.add(skyDome);
+
+      // Matching horizon mist so the 175m circular meadow melts seamlessly into infinity
+      gardenScene.fog = new THREE.FogExp2(0xfde68a, 0.0075);
+
+      // ---- 2. STARFIELD & GLOWING MOON ----
+      const starCount = isMobile ? 700 : 1600;
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = new Float32Array(starCount * 3);
+      const starPhase = new Float32Array(starCount);
+      for (let i = 0; i < starCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(0.06 + Math.random() * 0.94);
+        const r = 185;
+        starPos[i * 3 + 0] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = r * Math.cos(phi);
+        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+        starPhase[i] = Math.random() * 6.28;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starGeo.setAttribute('aPhase', new THREE.BufferAttribute(starPhase, 1));
+
+      const starMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uNight: { value: 0 },
+          uPixelRatio: { value: getEffectivePixelRatio() }
+        },
+        vertexShader: `
+          attribute float aPhase;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          varying float vTwinkle;
+          void main() {
+            vTwinkle = 0.55 + 0.45 * sin(uTime * 2.1 + aPhase);
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            float dist = max(1.0, -mv.z);
+            gl_PointSize = clamp((2.6 + vTwinkle * 2.4) * uPixelRatio * (180.0 / dist), 1.5, 6.5);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uNight;
+          varying float vTwinkle;
+          void main() {
+            vec2 uv = gl_PointCoord * 2.0 - 1.0;
+            float r = length(uv);
+            if (r > 1.0) discard;
+            float a = exp(-r * r * 4.5) * vTwinkle * smoothstep(0.25, 0.95, uNight);
+            gl_FragColor = vec4(vec3(0.92, 0.96, 1.0), a);
+          }
+        `
+      });
+      const stars = new THREE.Points(starGeo, starMat);
+      gardenScene.add(stars);
+
+      const moonMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(7.5, 20, 16),
+        new THREE.MeshBasicMaterial({ color: 0xfff8dc, transparent: true, opacity: 0 })
+      );
+      moonMesh.position.set(-48, 62, -135);
+      gardenScene.add(moonMesh);
+
+      // ---- 3. ENDLESS 175m CIRCULAR LUSH GREEN MEADOW ----
+      const groundGeo = createCircularTerrainGeometry(175, isMobile ? 56 : 84, isMobile ? 34 : 52);
+      const groundMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.92,
+        metalness: 0.02
+      });
+      const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+      gardenScene.add(groundMesh);
+
+      // ---- 4. DETAILED 3D FLOWERS (4 SHAPES × 16 VIBRANT COLORS + PURE OWN-COLOR NIGHT GLOW) ----
+      const flowerPalette = [
+        '#ff1e56', '#ff4d94', '#ff70a6', '#ff99c8',
+        '#ff6b35', '#ffbe0b', '#fde047', '#fb923c',
+        '#38bdf8', '#2563eb', '#6366f1', '#8b5cf6',
+        '#c026d3', '#ec4899', '#14b8a6', '#f43f5e'
+      ].map((hex) => new THREE.Color(hex));
+
+      const flowerMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        uniforms: {
+          uTime: { value: 0 },
+          uNight: { value: 0 },
+          uFogColor: { value: new THREE.Color('#fde68a') },
+          uFogDensity: { value: 0.0075 }
+        },
+        vertexShader: `
+          attribute float aPartType;
+          uniform float uTime;
+          varying vec3 vColor;
+          varying float vPartType;
+          varying float vFogDepth;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+          varying float vPhase;
+
+          void main() {
+            vPartType = aPartType;
+            #ifdef USE_INSTANCING_COLOR
+              vColor = instanceColor;
+            #else
+              vColor = vec3(1.0, 0.35, 0.55);
+            #endif
+
+            vec4 worldOrigin = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+            vPhase = worldOrigin.x * 0.25 + worldOrigin.z * 0.22;
+
+            vec3 pos = position;
+            // Gentle breeze sway stronger toward the flower crown
+            float sway = sin(uTime * 1.45 + vPhase) * 0.095 * max(0.0, pos.y);
+            pos.x += sway;
+            pos.z += cos(uTime * 1.15 + vPhase * 1.3) * 0.06 * max(0.0, pos.y);
+
+            vec4 wp = modelMatrix * instanceMatrix * vec4(pos, 1.0);
+            vec4 mv = viewMatrix * wp;
+            vFogDepth = -mv.z;
+            vViewPos = -mv.xyz;
+            vNormalW = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uNight;
+          uniform vec3 uFogColor;
+          uniform float uFogDensity;
+
+          varying vec3 vColor;
+          varying float vPartType;
+          varying float vFogDepth;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+          varying float vPhase;
+
+          void main() {
+            vec3 N = normalize(vNormalW);
+            if (!gl_FrontFacing) N = -N;
+            vec3 V = normalize(vViewPos);
+            vec3 L = normalize(vec3(0.45, 0.85, 0.35));
+            float ndl = max(0.0, dot(N, L));
+            float fresnel = pow(max(0.0001, 1.0 - abs(dot(N, V))), 2.1);
+
+            vec3 col;
+            if (vPartType < 0.5) {
+              // Lush green stems, calyx & 8 botanical leaves
+              vec3 leafGreen = mix(vec3(0.08, 0.34, 0.12), vec3(0.20, 0.62, 0.22), 0.35 + 0.65 * ndl);
+              col = leafGreen * mix(1.0, 0.28, uNight);
+            } else if (vPartType > 1.5) {
+              // Warm pollen center
+              vec3 pollen = vec3(1.0, 0.86, 0.24) * (0.45 + 0.65 * ndl);
+              col = mix(pollen, vec3(1.0, 0.82, 0.28) * 1.25, uNight);
+            } else {
+              // Petals: vivid daytime sunlight + PURE OWN-COLOR nighttime bioluminescent glow!
+              vec3 dayCol = vColor * (0.42 + 0.72 * ndl);
+              float pulse = 0.88 + 0.16 * sin(uTime * 2.0 + vPhase);
+
+              // Preserve pure hue (avoid white washout so blue glows blue, red glows red, violet glows violet)
+              float maxC = max(vColor.r, max(vColor.g, vColor.b));
+              vec3 pureHue = vColor / max(0.08, maxC);
+              vec3 nightGlow = pureHue * (1.05 + 0.75 * fresnel) * pulse;
+              col = mix(dayCol, nightGlow, smoothstep(0.18, 0.92, uNight));
+            }
+
+            // Seamless horizon mist blending
+            float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);
+            col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+
+      const perShapeCount = isMobile ? 1050 : 4100; // 4 × 4,100 = 16,400 desktop / 4,200 smooth GPU-friendly dense flowers on mobile
+      const dummy = new THREE.Object3D();
+      const golden = 2.39996323;
+
+      for (let shape = 0; shape < 4; shape++) {
+        const fGeo = createFlowerTemplateGeometry(shape);
+        const inst = new THREE.InstancedMesh(fGeo, flowerMat, perShapeCount);
+        for (let i = 0; i < perShapeCount; i++) {
+          // Ultra-dense circular golden-angle carpet filling foreground all the way to distant green hills (78m)
+          const frac = (i + 0.5) / perShapeCount;
+          const r = 0.6 + Math.pow(frac, 0.66) * 77.0 + (Math.random() - 0.5) * 1.1;
+          const a = i * golden + shape * 1.57 + (Math.random() - 0.5) * 0.26;
+          const x = Math.cos(a) * r;
+          const z = Math.sin(a) * r;
+          const y = terrainHeight(x, z);
+
+          dummy.position.set(x, y - 0.03, z);
+          dummy.rotation.set((Math.random() - 0.5) * 0.18, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.18);
+          const sc = (0.88 + Math.random() * 0.80) * (1.0 + Math.min(0.75, r / 78.0)) * (isMobile ? 1.22 : 1.0);
+          dummy.scale.setScalar(sc);
+          dummy.updateMatrix();
+          inst.setMatrixAt(i, dummy.matrix);
+
+          const col = flowerPalette[(i * 3 + shape * 5) % flowerPalette.length];
+          inst.setColorAt(i, col);
+        }
+        inst.instanceMatrix.needsUpdate = true;
+        if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+        inst.frustumCulled = false;
+        gardenScene.add(inst);
+      }
+
+      // ---- 5. SWAYING LUSH GREEN MEADOW GRASS BLADES ----
+      const grassCount = isMobile ? 2200 : 13000;
+      const bladeGeo = new THREE.ConeGeometry(0.038, 0.48, 3);
+      bladeGeo.translate(0, 0.24, 0);
+      const grassMat = new THREE.MeshStandardMaterial({
+        color: 0x2c8a36,
+        roughness: 0.88
+      });
+      const grassInst = new THREE.InstancedMesh(bladeGeo, grassMat, grassCount);
+      for (let i = 0; i < grassCount; i++) {
+        const frac = (i + 0.5) / grassCount;
+        const r = 0.5 + Math.pow(frac, 0.68) * 62.0;
+        const a = i * golden * 1.13 + Math.random() * 0.35;
+        const x = Math.cos(a) * r;
+        const z = Math.sin(a) * r;
+        dummy.position.set(x, terrainHeight(x, z) - 0.04, z);
+        dummy.rotation.set((Math.random() - 0.5) * 0.35, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.35);
+        dummy.scale.set(0.8 + Math.random() * 0.6, 0.75 + Math.random() * 1.0, 0.8 + Math.random() * 0.6);
+        dummy.updateMatrix();
+        grassInst.setMatrixAt(i, dummy.matrix);
+      }
+      grassInst.instanceMatrix.needsUpdate = true;
+      grassInst.frustumCulled = false;
+      gardenScene.add(grassInst);
+
+      // ---- 6. NIGHTTIME FIREFLIES ----
+      const ffCount = isMobile ? 120 : 280;
+      const ffGeo = new THREE.BufferGeometry();
+      const ffPos = new Float32Array(ffCount * 3);
+      const ffSeed = new Float32Array(ffCount * 3);
+      for (let i = 0; i < ffCount; i++) {
+        const r = 1.5 + Math.random() * 34.0;
+        const a = Math.random() * Math.PI * 2;
+        const x = Math.cos(a) * r;
+        const z = Math.sin(a) * r;
+        ffPos[i * 3 + 0] = x;
+        ffPos[i * 3 + 1] = terrainHeight(x, z) + 0.6 + Math.random() * 3.8;
+        ffPos[i * 3 + 2] = z;
+        ffSeed[i * 3 + 0] = Math.random() * 6.28;
+        ffSeed[i * 3 + 1] = 0.7 + Math.random() * 1.1;
+        ffSeed[i * 3 + 2] = 0.5 + Math.random() * 0.9;
+      }
+      ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+      ffGeo.setAttribute('aSeed', new THREE.BufferAttribute(ffSeed, 3));
+
+      const ffMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uNight: { value: 0 },
+          uPixelRatio: { value: getEffectivePixelRatio() }
+        },
+        vertexShader: `
+          attribute vec3 aSeed;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          varying float vBlink;
+          void main() {
+            vec3 p = position;
+            p.x += sin(uTime * 0.6 * aSeed.y + aSeed.x) * 0.85;
+            p.y += sin(uTime * 1.1 * aSeed.y + aSeed.x * 1.7) * 0.45;
+            p.z += cos(uTime * 0.55 * aSeed.y + aSeed.x * 1.2) * 0.85;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            float dist = max(1.0, -mv.z);
+            vBlink = 0.35 + 0.65 * pow(max(0.0001, 0.5 + 0.5 * sin(uTime * 2.4 * aSeed.y + aSeed.x)), 2.0);
+            gl_PointSize = clamp((8.0 + aSeed.z * 7.0) * uPixelRatio * (14.0 / dist), 2.0, 18.0);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uNight;
+          varying float vBlink;
+          void main() {
+            vec2 uv = gl_PointCoord * 2.0 - 1.0;
+            float r = length(uv);
+            if (r > 1.0) discard;
+            float a = exp(-r * r * 4.0) * vBlink * smoothstep(0.28, 0.92, uNight);
+            gl_FragColor = vec4(vec3(1.0, 0.90, 0.45), a);
+          }
+        `
+      });
+      const fireflies = new THREE.Points(ffGeo, ffMat);
+      fireflies.frustumCulled = false;
+      gardenScene.add(fireflies);
+
+      // ---- 7. VIEW-LOCKED READABLE SKY CALLIGRAPHY ("this is for you" + CLOUD WISHES) ----
+      const skyAnchorGroup = new THREE.Group();
+      gardenScene.add(skyAnchorGroup);
+
+      const smokeIntro = createSmokeCalligraphySystem('this is for you');
+      smokeIntro.points.position.set(0, 1.5, 0);
+      skyAnchorGroup.add(smokeIntro.points);
+
+      const cloudCanvas = createCloudCalligraphyCanvas();
+      const cloudMat = new THREE.MeshBasicMaterial({
+        map: cloudCanvas.texture,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        depthTest: false
+      });
+      const cloudPlane = new THREE.Mesh(new THREE.PlaneGeometry(22.0, 6.9), cloudMat);
+      cloudPlane.position.set(0, 1.4, 0);
+      cloudPlane.renderOrder = 25;
+      skyAnchorGroup.add(cloudPlane);
+
+      // ---- 8. GRAND 3D FIREWORKS FINALE ----
+      const fireworks = createGardenFireworksSystem(gardenScene);
+
+      // ---- 9. GARDEN LIGHTING & SNOWFALL ----
+      const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.55);
+      sunLight.position.set(30, 38, -45);
+      const hemiLight = new THREE.HemisphereLight(0xcce7ff, 0x1b4d24, 0.9);
+      gardenScene.add(sunLight, hemiLight);
+
+      const gardenSnow = createSnowflakeSystem(isMobile ? 240 : 620, {
+        x: 68, y: 28, z: 68, minY: 0.0, minSize: 3.0, maxSize: 7.2
+      });
+      gardenScene.add(gardenSnow.points);
+
+      return {
+        skyMat,
+        starMat,
+        moonMesh,
+        flowerMat,
+        ffMat,
+        smokeMat: smokeIntro.mat,
+        smokePoints: smokeIntro.points,
+        cloudCanvas,
+        cloudMat,
+        cloudPlane,
+        skyAnchorGroup,
+        fireworks,
+        sunLight,
+        hemiLight,
+        gardenSnow,
+        cloudMsgIndex: -1,
+        messagesFinished: false,
+        fireworksActive: false,
+        fireworksElapsed: 0,
+        nextFireworkAt: 0
+      };
+    }
+
+    function updateGardenTimeline(dt, elapsed) {
+      if (!gardenCtx) return;
+      state.gardenElapsed += dt;
+      const t = state.gardenElapsed;
+
+      // Day (0–7s) -> Sunset (7–14s) -> Starlit Night (14s+)
+      const sunsetFactor = Math.sin(Math.min(1, Math.max(0, (t - 4.0) / 10.0)) * Math.PI);
+      const nightFactor = Math.min(1, Math.max(0, (t - 7.5) / 8.5));
+      state.gardenNightFactor = nightFactor;
+
+      gardenCtx.skyMat.uniforms.uSunset.value = sunsetFactor;
+      gardenCtx.skyMat.uniforms.uNight.value = nightFactor;
+      gardenCtx.starMat.uniforms.uTime.value = elapsed;
+      gardenCtx.starMat.uniforms.uNight.value = nightFactor;
+      gardenCtx.flowerMat.uniforms.uTime.value = elapsed;
+      gardenCtx.flowerMat.uniforms.uNight.value = nightFactor;
+      gardenCtx.ffMat.uniforms.uTime.value = elapsed;
+      gardenCtx.ffMat.uniforms.uNight.value = nightFactor;
+      gardenCtx.smokeMat.uniforms.uTime.value = elapsed;
+      gardenCtx.gardenSnow.mat.uniforms.uTime.value = elapsed;
+      gardenCtx.gardenSnow.mat.uniforms.uOpacity.value = state.gardenSnowOn ? 0.72 : 0.0;
+
+      // Sync horizon fog & lighting with Day -> Sunset -> Moonlit Night
+      const fogDay = new THREE.Color('#fde68a');
+      const fogSunset = new THREE.Color('#f472b6');
+      const fogNight = new THREE.Color('#091026');
+      const fogCol = fogDay.clone().lerp(fogSunset, sunsetFactor).lerp(fogNight, nightFactor);
+      gardenScene.fog.color.copy(fogCol);
+      gardenCtx.flowerMat.uniforms.uFogColor.value.copy(fogCol);
+
+      gardenCtx.moonMesh.material.opacity = Math.max(0, (nightFactor - 0.3) / 0.7);
+      gardenCtx.sunLight.intensity = Math.max(0.28, 1.55 * (1.0 - nightFactor * 0.78));
+      gardenCtx.hemiLight.intensity = Math.max(0.32, 0.92 * (1.0 - nightFactor * 0.65));
+
+      // Dynamic night bloom so own-color glowing flowers shine cleanly
+      if (bloomPass && state.mode === 'garden') {
+        bloomPass.threshold = THREE.MathUtils.lerp(0.75, 0.44, nightFactor);
+        bloomPass.strength = THREE.MathUtils.lerp(0.16, isMobile ? 0.36 : 0.44, nightFactor);
+      }
+
+      // Update Garden clock HUD (17:45 -> 23:55)
+      if (dom.gardenClock) {
+        const mins = Math.floor(17 * 60 + 45 + Math.min(1, t / 18.0) * 370);
+        const hh = String(Math.floor(mins / 60) % 24).padStart(2, '0');
+        const mm = String(mins % 60).padStart(2, '0');
+        dom.gardenClock.textContent = `${hh}:${mm} ${nightFactor > 0.6 ? '🌙' : '☀'}`;
+      }
+
+      // Fade out intro banner smoothly
+      if (t > 6.5 && dom.gardenIntroText.style.opacity !== '0') {
+        dom.gardenIntroText.style.opacity = '0';
+      }
+
+      // View-locked readable positioning: tracks smoothly in front of wherever the user rotates or zooms!
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward);
+      const upVec = new THREE.Vector3(0, 1, 0);
+      const distAhead = isMobile ? 25.0 : 28.0;
+      const targetAnchor = camera.position.clone()
+        .addScaledVector(forward, distAhead)
+        .addScaledVector(upVec, isMobile ? 2.4 : 2.9);
+      gardenCtx.skyAnchorGroup.position.lerp(targetAnchor, Math.min(1, dt * 6.5));
+      gardenCtx.skyAnchorGroup.quaternion.copy(camera.quaternion);
+      const responsiveScale = isMobile ? 0.74 : 1.0;
+      gardenCtx.skyAnchorGroup.scale.setScalar(responsiveScale);
+
+      // Nighttime message choreography:
+      // 15.5–21.0s: "this is for you" smoke calligraphy
+      // 21.5s+: 6 heartfelt Armina Apu cloud messages (once each, NO repeat)
+      // Finale: 3D Fireworks + "Happy New Year / To My Lovely Sister (Armina Apu)" reappears!
+      const introStart = 15.0;
+      const introDur = 5.8;
+      if (t >= introStart && t < introStart + introDur) {
+        const p = (t - introStart) / introDur;
+        const alpha = Math.sin(Math.min(1, p * 3.5) * Math.PI * 0.5) * Math.sin(Math.min(1, (1 - p) * 3.5) * Math.PI * 0.5);
+        gardenCtx.smokeMat.uniforms.uOpacity.value = Math.max(0, alpha);
+        gardenCtx.cloudMat.opacity = 0;
+      } else {
+        gardenCtx.smokeMat.uniforms.uOpacity.value = 0;
+        const msgStart = introStart + introDur + 0.4;
+        if (t >= msgStart) {
+          const msgElapsed = t - msgStart;
+          const slotDur = 8.4;
+          const rawIdx = Math.floor(msgElapsed / slotDur);
+
+          if (rawIdx < GARDEN_CLOUD_MESSAGES.length) {
+            if (gardenCtx.cloudMsgIndex !== rawIdx) {
+              gardenCtx.cloudMsgIndex = rawIdx;
+              const m = GARDEN_CLOUD_MESSAGES[rawIdx];
+              gardenCtx.cloudCanvas.renderMessage(m.top, m.bottom);
+            }
+            const localP = (msgElapsed % slotDur) / slotDur;
+            const fadeIn = Math.min(1, localP / 0.16);
+            const fadeOut = Math.min(1, (1 - localP) / 0.18);
+            gardenCtx.cloudMat.opacity = Math.max(0, Math.min(fadeIn, fadeOut));
+            gardenCtx.cloudPlane.position.y = 1.1 + localP * 0.75;
+          } else {
+            if (!gardenCtx.messagesFinished) {
+              // All messages finished -> launch 3D Fireworks + bring back "Happy New Year" in the sky!
+              gardenCtx.messagesFinished = true;
+              gardenCtx.fireworksActive = true;
+              gardenCtx.fireworksElapsed = 0;
+              gardenCtx.nextFireworkAt = 0.9;
+              gardenCtx.cloudMsgIndex = 999;
+              gardenCtx.cloudCanvas.renderMessage('Happy New Year', 'To My Lovely Sister (Armina Apu)');
+              const fwOrigin = camera.position.clone().addScaledVector(forward, 38.0);
+              gardenCtx.fireworks.launchOne(-8.0, fwOrigin);
+              gardenCtx.fireworks.launchOne(8.0, fwOrigin);
+            }
+            gardenCtx.fireworksElapsed += dt;
+            gardenCtx.cloudMat.opacity = Math.min(1, gardenCtx.fireworksElapsed / 1.4);
+            gardenCtx.cloudPlane.position.y = 1.4 + Math.sin(elapsed * 0.9) * 0.25;
+
+            if (gardenCtx.fireworksElapsed >= gardenCtx.nextFireworkAt) {
+              gardenCtx.nextFireworkAt = gardenCtx.fireworksElapsed + 0.95 + Math.random() * 0.75;
+              const fwOrigin = camera.position.clone().addScaledVector(forward, 38.0);
+              gardenCtx.fireworks.launchOne((Math.random() - 0.5) * 24.0, fwOrigin);
+            }
+          }
+        }
+      }
+
+      gardenCtx.fireworks.update(dt);
+    }
+
+    // =========================================================================
+    // 6. PAGE 3: 3D FLOATING SKY LANTERNS ("RELEASE YOUR NEW YEAR WISH")
+    // =========================================================================
+    function createLanternBodyGeometry() {
+      const pts = [
+        new THREE.Vector2(0.18, 0.0),
+        new THREE.Vector2(0.30, 0.25),
+        new THREE.Vector2(0.36, 0.62),
+        new THREE.Vector2(0.31, 0.95),
+        new THREE.Vector2(0.08, 1.06),
+        new THREE.Vector2(0.0, 1.08)
+      ];
+      return new THREE.LatheGeometry(pts, isMobile ? 12 : 18);
+    }
+
+    function createWishLanternTexture(wishText) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, '#9a3412');
+      grad.addColorStop(0.45, '#f59e0b');
+      grad.addColorStop(0.85, '#fef08a');
+      grad.addColorStop(1, '#ffffff');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Subtle paper ribs
+      ctx.strokeStyle = 'rgba(120, 40, 10, 0.24)';
+      ctx.lineWidth = 2;
+      for (let x = 0; x < 512; x += 64) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 256);
+        ctx.stroke();
+      }
+
+      // Paint wish on both sides of the cylindrical lantern so it's readable from any angle
+      ctx.fillStyle = '#431407';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const txt = (wishText || 'Happy New Year, Armina Apu').trim().slice(0, 48);
+      const words = txt.split(' ');
+      let line1 = txt;
+      let line2 = '';
+      if (words.length > 3 && txt.length > 18) {
+        const mid = Math.ceil(words.length / 2);
+        line1 = words.slice(0, mid).join(' ');
+        line2 = words.slice(mid).join(' ');
+      }
+      ctx.font = '600 22px "Playfair Display", Georgia, serif';
+      [128, 384].forEach((cx) => {
+        ctx.fillText(line1, cx, line2 ? 114 : 128, 220);
+        if (line2) ctx.fillText(line2, cx, 144, 220);
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function buildLanternScene() {
+      // Starlit lake night sky
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader: `
+          varying vec3 vWp;
+          void main() {
+            vWp = (modelMatrix * vec4(position, 1.0)).xyz;
+            gl_Position = projectionMatrix * viewMatrix * vec4(vWp, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vWp;
+          void main() {
+            float h = clamp(normalize(vWp).y * 1.2 + 0.1, 0.0, 1.0);
+            vec3 col = mix(vec3(0.06, 0.07, 0.16), vec3(0.01, 0.02, 0.07), pow(max(0.0001, h), 0.6));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      lanternScene.add(new THREE.Mesh(new THREE.SphereGeometry(180, 24, 14), skyMat));
+
+      // Moon
+      const moon = new THREE.Mesh(
+        new THREE.SphereGeometry(6.5, 18, 14),
+        new THREE.MeshBasicMaterial({ color: 0xfffbeb })
+      );
+      moon.position.set(22, 42, -110);
+      lanternScene.add(moon);
+
+      // Moonlit shimmering lake
+      const lakeMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vWp;
+          void main() {
+            vUv = uv;
+            vWp = (modelMatrix * vec4(position, 1.0)).xyz;
+            gl_Position = projectionMatrix * viewMatrix * vec4(vWp, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          varying vec2 vUv;
+          varying vec3 vWp;
+          void main() {
+            float ripple = sin(vWp.x * 0.45 + uTime * 1.4) * cos(vWp.z * 0.55 - uTime * 1.1) * 0.5 + 0.5;
+            float moonTrack = exp(-abs(vWp.x - 10.0) * 0.07) * smoothstep(20.0, -90.0, vWp.z);
+            float warmGlow = exp(-length(vWp.xz) * 0.028) * 0.35;
+            vec3 base = mix(vec3(0.01, 0.03, 0.08), vec3(0.04, 0.08, 0.18), ripple * 0.45);
+            base += vec3(0.95, 0.90, 0.72) * moonTrack * (0.28 + 0.38 * ripple);
+            base += vec3(0.95, 0.55, 0.15) * warmGlow * (0.65 + 0.35 * ripple);
+            gl_FragColor = vec4(base, 1.0);
+          }
+        `
+      });
+      const lake = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), lakeMat);
+      lake.rotation.x = -Math.PI / 2;
+      lake.position.y = -3.2;
+      lanternScene.add(lake);
+
+      // Ambient rising warm golden lanterns (InstancedMesh using clean clone)
+      const lanternGeo = createLanternBodyGeometry();
+      const ambCount = isMobile ? 55 : 130;
+      const ambMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 }
+        },
+        vertexShader: `
+          uniform float uTime;
+          varying float vH;
+          varying float vFlicker;
+          void main() {
+            vH = position.y;
+            vec4 origin = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+            float phase = origin.x * 0.4 + origin.z * 0.35;
+            vFlicker = 0.88 + 0.12 * sin(uTime * 5.2 + phase);
+
+            float rise = mod(origin.y + uTime * (0.45 + 0.25 * fract(phase)) + 2.0, 44.0) - 2.0;
+            vec3 p = position;
+            vec4 wp = instanceMatrix * vec4(p, 1.0);
+            wp.y += rise - origin.y;
+            wp.x += sin(uTime * 0.45 + phase) * 1.1;
+            wp.z += cos(uTime * 0.38 + phase) * 0.9;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          varying float vH;
+          varying float vFlicker;
+          void main() {
+            vec3 bot = vec3(1.0, 0.92, 0.58) * 1.45;
+            vec3 mid = vec3(0.98, 0.56, 0.14) * 1.15;
+            vec3 top = vec3(0.58, 0.18, 0.05);
+            vec3 col = mix(bot, mid, smoothstep(0.05, 0.55, vH));
+            col = mix(col, top, smoothstep(0.58, 1.05, vH));
+            gl_FragColor = vec4(col * vFlicker, 1.0);
+          }
+        `
+      });
+
+      const ambLanterns = new THREE.InstancedMesh(lanternGeo.clone(), ambMat, ambCount);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < ambCount; i++) {
+        const r = 6.0 + Math.random() * 58.0;
+        const a = Math.random() * Math.PI * 2;
+        dummy.position.set(Math.cos(a) * r, -1.5 + Math.random() * 42.0, Math.sin(a) * r - 12.0);
+        dummy.rotation.y = Math.random() * Math.PI * 2;
+        dummy.scale.setScalar(0.65 + Math.random() * 0.75);
+        dummy.updateMatrix();
+        ambLanterns.setMatrixAt(i, dummy.matrix);
+      }
+      ambLanterns.instanceMatrix.needsUpdate = true;
+      ambLanterns.frustumCulled = false;
+      lanternScene.add(ambLanterns);
+
+      // Soft ambient light & snowfall
+      lanternScene.add(new THREE.AmbientLight(0xffe4b5, 0.75));
+      const lanternSnow = createSnowflakeSystem(isMobile ? 180 : 420, {
+        x: 56, y: 32, z: 56, minY: -3.0, minSize: 2.6, maxSize: 6.2
+      });
+      lanternScene.add(lanternSnow.points);
+
+      return {
+        lanternGeo,
+        lakeMat,
+        ambMat,
+        lanternSnow,
+        releasedLanterns: []
+      };
+    }
+
+    function releasePersonalLantern(wishText) {
+      if (!lanternCtx) return;
+      const tex = createWishLanternTexture(wishText);
+      const mat = new THREE.MeshBasicMaterial({ map: tex });
+      const mesh = new THREE.Mesh(lanternCtx.lanternGeo.clone(), mat);
+      mesh.scale.setScalar(1.45);
+
+      // Flame light inside personal wish lantern
+      const flame = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 8, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfffbeb })
+      );
+      flame.position.y = 0.16;
+      mesh.add(flame);
+
+      // Spawn directly in front of the user's current view
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward);
+      const spawn = camera.position.clone().addScaledVector(forward, 6.2);
+      spawn.y = Math.max(-0.8, camera.position.y - 1.1);
+      mesh.position.copy(spawn);
+      lanternScene.add(mesh);
+
+      lanternCtx.releasedLanterns.push({
+        mesh,
+        age: 0,
+        seed: Math.random() * 6.28,
+        speed: 0.78 + Math.random() * 0.25
+      });
+
+      state.releasedWishCount++;
+      if (dom.lanternCount) {
+        dom.lanternCount.textContent = `${state.releasedWishCount} ${state.releasedWishCount === 1 ? 'Wish' : 'Wishes'} Released`;
+      }
+
+      if (dom.lanternToast) {
+        dom.lanternToast.style.opacity = '1';
+        clearTimeout(state.lanternToastTimer);
+        state.lanternToastTimer = setTimeout(() => {
+          dom.lanternToast.style.opacity = '0';
+        }, 3200);
+      }
+    }
+
+    // =========================================================================
+    // 7. CINEMA TIMELINE, SLIDING WISHES & PAGE TRANSITIONS
+    // =========================================================================
+    function setRoseCameraDefault() {
+      const portrait = window.innerHeight > window.innerWidth;
+      camera.fov = portrait ? 48 : 42;
+      camera.updateProjectionMatrix();
+      camera.position.set(0, 0.55, portrait ? 6.6 : 5.4);
+      controls.target.set(0, 0.25, 0);
+      controls.minDistance = 1.6;
+      controls.maxDistance = 11.5;
+      controls.maxPolarAngle = Math.PI * 0.92;
+      controls.update();
+    }
+
+    function setGardenCameraDefault() {
+      camera.fov = isMobile ? 54 : 50;
+      camera.updateProjectionMatrix();
+      camera.position.set(0, 3.6, 13.5);
+      controls.target.set(0, 2.3, -12.0);
+      controls.minDistance = 2.0;
+      controls.maxDistance = 55.0;
+      controls.maxPolarAngle = Math.PI * 0.68;
+      controls.update();
+    }
+
+    function setLanternCameraDefault() {
+      camera.fov = isMobile ? 54 : 48;
+      camera.updateProjectionMatrix();
+      camera.position.set(0, 1.8, 12.0);
+      controls.target.set(0, 4.8, -14.0);
+      controls.minDistance = 3.0;
+      controls.maxDistance = 38.0;
+      controls.maxPolarAngle = Math.PI * 0.65;
+      controls.update();
+    }
+
+    function showWishesStage() {
+      state.cinemaFinished = true;
+      dom.cinemaHud.style.opacity = '0';
+      dom.cinemaHud.classList.add('hidden');
+      dom.wishesStage.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        dom.wishesStage.style.opacity = '1';
+      });
+      updateSlideNavUI();
+    }
+
+    function startOpeningCinema() {
+      if (cinemaTimeline) cinemaTimeline.kill();
+
+      state.cinemaFinished = false;
+      state.manualBloomOverride = false;
+      state.bloom = 0;
+      state.grow = 0;
+      state.assemble = 0;
+      state.drift = 0;
+      state.sentencesShown = 0;
+
+      dom.wishesStage.style.opacity = '0';
+      dom.wishesStage.classList.add('hidden');
+      dom.cinemaHud.classList.remove('hidden');
+      dom.cinemaHud.style.opacity = '1';
+      dom.cinemaCaption.style.opacity = '1';
+      dom.cinemaStageLabel.textContent = 'Assembling';
+      dom.cinemaCaptionSub.textContent = '117 Languages · One Bloom';
+      dom.cinemaCaptionTitle.textContent = 'Happy New Year';
+      dom.cinemaProgressFill.style.width = '0%';
+      dom.sliderBloom.value = '85';
+      dom.sliderBloomVal.textContent = '85%';
+
+      setRoseCameraDefault();
+
+      cinemaTimeline = gsap.timeline({
+        onUpdate: () => {
+          const prog = Math.round(cinemaTimeline.progress() * 100);
+          dom.cinemaProgressFill.style.width = `${prog}%`;
+        }
+      });
+
+      cinemaTimeline
+        .to(state, { assemble: 1.0, duration: 4.4, ease: 'power2.inOut' }, 0.0)
+        .to(state, { grow: 1.0, duration: 5.0, ease: 'power1.inOut' }, 0.2)
+        .to(state, { sentencesShown: 22186, duration: 5.2, ease: 'power2.out' }, 0.2)
+        .call(() => {
+          dom.cinemaStageLabel.textContent = 'Blooming';
+          dom.cinemaCaptionSub.textContent = 'Sculpting Velvet Petals';
+        }, null, 3.6)
+        .to(state, { bloom: 0.85, duration: 4.6, ease: 'power2.inOut' }, 3.6)
+        .to(state, { drift: 1.0, duration: 2.0, ease: 'power1.out' }, 6.4)
+        .call(() => {
+          dom.cinemaStageLabel.textContent = 'In Full Bloom';
+          dom.cinemaCaptionTitle.textContent = 'Happy New Year To My Lovely Sister (Armina Apu)';
+        }, null, 8.2)
+        // Stay in full bloom for 7.5 seconds before smoothly revealing the Wish Slides
+        .to({}, { duration: 7.5 }, 8.2)
+        .call(() => {
+          showWishesStage();
+        });
+    }
+
+    function skipOpeningCinema() {
+      if (cinemaTimeline) cinemaTimeline.kill();
+      state.assemble = 1.0;
+      state.grow = 1.0;
+      state.bloom = 0.85;
+      state.drift = 1.0;
+      state.sentencesShown = 22186;
+      showWishesStage();
+    }
+
+    function updateSlideNavUI() {
+      dom.dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === state.currentSlide);
+      });
+      dom.btnSlidePrev.disabled = state.currentSlide === 0;
+      dom.btnSlideNext.disabled = state.currentSlide === dom.slides.length - 1;
+    }
+
+    function goToSlide(nextIdx) {
+      if (state.isTransitioningSlide || nextIdx === state.currentSlide) return;
+      if (nextIdx < 0 || nextIdx >= dom.slides.length) return;
+
+      state.isTransitioningSlide = true;
+      const dir = nextIdx > state.currentSlide ? 1 : -1;
+      const outgoing = dom.slides[state.currentSlide];
+      const incoming = dom.slides[nextIdx];
+
+      outgoing.classList.add('exiting');
+      incoming.classList.add('active');
+      gsap.killTweensOf([outgoing, incoming]);
+
+      gsap.fromTo(
+        outgoing,
+        { x: 0, opacity: 1 },
+        {
+          x: -dir * 70,
+          opacity: 0,
+          duration: 0.42,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            outgoing.classList.remove('active', 'exiting');
+            gsap.set(outgoing, { clearProps: 'transform,opacity' });
+          }
+        }
+      );
+
+      gsap.fromTo(
+        incoming,
+        { x: dir * 70, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.48,
+          ease: 'power2.out',
+          onComplete: () => {
+            gsap.set(incoming, { clearProps: 'transform,opacity' });
+            state.currentSlide = nextIdx;
+            state.isTransitioningSlide = false;
+            updateSlideNavUI();
+          }
+        }
+      );
+    }
+
+    function switchMode(newMode) {
+      state.mode = newMode;
+      dom.customizeDrawer.classList.add('translate-x-full');
+
+      if (newMode === 'rose') {
+        renderPass.scene = roseScene;
+        bloomPass.threshold = 0.54;
+        bloomPass.strength = isMobile ? 0.28 : 0.34;
+        dom.roseTopbar.classList.remove('hidden');
+        dom.vignette.style.opacity = '1';
+        dom.gardenOverlay.classList.add('hidden');
+        dom.lanternOverlay.classList.add('hidden');
+        if (state.cinemaFinished) {
+          dom.wishesStage.classList.remove('hidden');
+          dom.wishesStage.style.opacity = '1';
+          dom.cinemaHud.classList.add('hidden');
+        } else {
+          dom.cinemaHud.classList.remove('hidden');
+        }
+        setRoseCameraDefault();
+      } else if (newMode === 'garden') {
+        if (!gardenCtx) gardenCtx = buildGardenScene();
+        renderPass.scene = gardenScene;
+        dom.roseTopbar.classList.add('hidden');
+        dom.cinemaHud.classList.add('hidden');
+        dom.wishesStage.classList.add('hidden');
+        dom.lanternOverlay.classList.add('hidden');
+        dom.gardenOverlay.classList.remove('hidden');
+        dom.vignette.style.opacity = '0.25';
+
+        resetGardenTour(false);
+        setGardenCameraDefault();
+      } else if (newMode === 'lanterns') {
+        if (!lanternCtx) lanternCtx = buildLanternScene();
+        renderPass.scene = lanternScene;
+        bloomPass.threshold = 0.42;
+        bloomPass.strength = isMobile ? 0.36 : 0.46;
+        dom.roseTopbar.classList.add('hidden');
+        dom.cinemaHud.classList.add('hidden');
+        dom.wishesStage.classList.add('hidden');
+        dom.gardenOverlay.classList.add('hidden');
+        dom.lanternOverlay.classList.remove('hidden');
+        dom.vignette.style.opacity = '0.35';
+        setLanternCameraDefault();
+      }
+    }
+
+    function resetGardenTour(jumpToNight = false) {
+      if (!gardenCtx) return;
+      state.gardenElapsed = jumpToNight ? 15.0 : 0.0;
+      gardenCtx.cloudMsgIndex = -1;
+      gardenCtx.messagesFinished = false;
+      gardenCtx.fireworksActive = false;
+      gardenCtx.fireworksElapsed = 0;
+      gardenCtx.fireworks.clearAll();
+      gardenCtx.cloudMat.opacity = 0;
+      gardenCtx.smokeMat.uniforms.uOpacity.value = 0;
+      dom.gardenIntroText.style.opacity = jumpToNight ? '0' : '1';
+    }
+
+    function zoomCameraBy(factor) {
+      const offset = camera.position.clone().sub(controls.target);
+      const len = THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance);
+      offset.setLength(len);
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+    }
+
+    // =========================================================================
+    // 8. UI EVENT LISTENERS, SWIPE GESTURES & MOBILE KEYBOARD HANDLING
+    // =========================================================================
+    function bindUIEvents() {
+      dom.btnSkipCinema.addEventListener('click', skipOpeningCinema);
+      dom.btnStartWishes.addEventListener('click', () => goToSlide(1));
+      dom.btnSlidePrev.addEventListener('click', () => goToSlide(state.currentSlide - 1));
+      dom.btnSlideNext.addEventListener('click', () => goToSlide(state.currentSlide + 1));
+
+      dom.dots.forEach((dot) => {
+        dot.addEventListener('click', () => goToSlide(Number(dot.dataset.dot)));
+      });
+
+      dom.btnNextBlessing.addEventListener('click', () => {
+        state.blessingIdx = (state.blessingIdx + 1) % DYNAMIC_BLESSINGS.length;
+        gsap.to(dom.dynamicWishText, {
+          opacity: 0,
+          y: -8,
+          duration: 0.22,
+          onComplete: () => {
+            dom.dynamicWishText.textContent = DYNAMIC_BLESSINGS[state.blessingIdx];
+            gsap.fromTo(dom.dynamicWishText, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.34 });
+          }
+        });
+      });
+
+      dom.btnReplayRose.addEventListener('click', () => {
+        switchMode('rose');
+        startOpeningCinema();
+      });
+
+      dom.btnOpenGarden.addEventListener('click', () => switchMode('garden'));
+      dom.btnGardenBack.addEventListener('click', () => switchMode('rose'));
+      dom.btnGardenReplay.addEventListener('click', () => {
+        resetGardenTour(false);
+        setGardenCameraDefault();
+      });
+      dom.btnGardenSkyMsg.addEventListener('click', () => resetGardenTour(true));
+      dom.btnGardenZoomIn.addEventListener('click', () => zoomCameraBy(0.82));
+      dom.btnGardenZoomOut.addEventListener('click', () => zoomCameraBy(1.22));
+
+      dom.btnOpenLanterns.addEventListener('click', () => switchMode('lanterns'));
+      dom.btnLanternBack.addEventListener('click', () => switchMode('garden'));
+      dom.btnLanternZoomIn.addEventListener('click', () => zoomCameraBy(0.82));
+      dom.btnLanternZoomOut.addEventListener('click', () => zoomCameraBy(1.22));
+
+      // Snowfall toggles
+      dom.btnRoseSnow.addEventListener('click', () => {
+        state.roseSnowOn = !state.roseSnowOn;
+        dom.btnRoseSnow.classList.toggle('active', state.roseSnowOn);
+      });
+      dom.btnGardenSnow.addEventListener('click', () => {
+        state.gardenSnowOn = !state.gardenSnowOn;
+        dom.btnGardenSnow.classList.toggle('active', state.gardenSnowOn);
+      });
+      dom.btnLanternSnow.addEventListener('click', () => {
+        state.lanternSnowOn = !state.lanternSnowOn;
+        dom.btnLanternSnow.classList.toggle('active', state.lanternSnowOn);
+      });
+
+      // Customize drawer
+      dom.btnOpenCustomize.addEventListener('click', () => {
+        dom.customizeDrawer.classList.toggle('translate-x-full');
+      });
+      dom.btnCloseCustomize.addEventListener('click', () => {
+        dom.customizeDrawer.classList.add('translate-x-full');
+      });
+      dom.themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => applyRoseTheme(btn.dataset.theme));
+      });
+      dom.sliderBloom.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        dom.sliderBloomVal.textContent = `${val}%`;
+        state.manualBloomOverride = true;
+        state.bloom = val / 100;
+        if (state.grow < 1.0) state.grow = 1.0;
+        if (state.assemble < 1.0) state.assemble = 1.0;
+      });
+
+      // Sky Lantern wish form
+      dom.lanternWishForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const txt = dom.lanternWishInput.value.trim() || 'Happy New Year, Armina Apu';
+        releasePersonalLantern(txt);
+        dom.lanternWishInput.value = '';
+        dom.lanternWishInput.blur();
+      });
+
+      // Mobile touch swipe left/right on wish cards
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      dom.slidesViewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+      }, { passive: true });
+      dom.slidesViewport.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToSlide(state.currentSlide + 1);
+          else goToSlide(state.currentSlide - 1);
+        }
+      }, { passive: true });
+
+      // Double-tap / double-click canvas resets current view cleanly
+      renderer.domElement.addEventListener('dblclick', () => {
+        if (state.mode === 'rose') setRoseCameraDefault();
+        else if (state.mode === 'garden') setGardenCameraDefault();
+        else setLanternCameraDefault();
+      });
+
+      // Keyboard navigation & gentle WASD garden roaming
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === dom.lanternWishInput) return;
+        const k = e.key.toLowerCase();
+        if (state.mode === 'rose' && state.cinemaFinished) {
+          if (e.key === 'ArrowRight') goToSlide(state.currentSlide + 1);
+          if (e.key === 'ArrowLeft') goToSlide(state.currentSlide - 1);
+        }
+        if (['w', 'a', 's', 'd'].includes(k)) pressedKeys.add(k);
+      });
+      window.addEventListener('keyup', (e) => {
+        pressedKeys.delete(e.key.toLowerCase());
+      });
+
+      // Mobile keyboard safe lifting for Sky Lanterns input dock
+      if (window.visualViewport && dom.lanternWishDock) {
+        const syncKeyboard = () => {
+          const offset = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+          dom.lanternWishDock.style.transform = offset > 40 ? `translateY(-${offset}px)` : 'translateY(0px)';
+        };
+        window.visualViewport.addEventListener('resize', syncKeyboard);
+        window.visualViewport.addEventListener('scroll', syncKeyboard);
+      }
+
+      // Pause rendering when browser tab is hidden to save mobile battery
+      document.addEventListener('visibilitychange', () => {
+        state.tabHidden = document.hidden;
+        if (!document.hidden) clock.getDelta();
+      });
+
+      // Responsive resize handler
+      window.addEventListener('resize', () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = getEffectivePixelRatio();
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(w, h);
+        composer.setSize(w, h);
+        if (roseCtx) {
+          roseCtx.swarmMat.uniforms.uPixelRatio.value = dpr;
+          roseCtx.driftMat.uniforms.uPixelRatio.value = dpr;
+          roseCtx.roseSnow.mat.uniforms.uPixelRatio.value = dpr;
+        }
+        if (gardenCtx) {
+          gardenCtx.ffMat.uniforms.uPixelRatio.value = dpr;
+          gardenCtx.smokeMat.uniforms.uPixelRatio.value = dpr;
+          gardenCtx.gardenSnow.mat.uniforms.uPixelRatio.value = dpr;
+        }
+        if (lanternCtx) {
+          lanternCtx.lanternSnow.mat.uniforms.uPixelRatio.value = dpr;
+        }
+        if (isMobile && bloomPass) {
+          bloomPass.setSize(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5)));
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. MAIN RENDER LOOP & INITIALIZATION
+    // =========================================================================
+    function animate() {
+      requestAnimationFrame(animate);
+      if (state.tabHidden) return;
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      if (state.mode === 'rose' && roseCtx) {
+        roseCtx.petalMat.uniforms.uTime.value = elapsed;
+        roseCtx.petalMat.uniforms.uBloom.value = state.bloom;
+        roseCtx.petalMat.uniforms.uGrow.value = state.grow;
+        roseCtx.petalMat.uniforms.uAssemble.value = state.assemble;
+
+        roseCtx.petalDewMat.uniforms.uTime.value = elapsed;
+        roseCtx.petalDewMat.uniforms.uBloom.value = state.bloom;
+        roseCtx.petalDewMat.uniforms.uGrow.value = state.grow;
+
+        roseCtx.stemMat.uniforms.uTime.value = elapsed;
+        roseCtx.stemMat.uniforms.uGrow.value = state.grow;
+        roseCtx.leafMat.uniforms.uTime.value = elapsed;
+        roseCtx.leafMat.uniforms.uGrow.value = state.grow;
+        roseCtx.sepalMat.uniforms.uTime.value = elapsed;
+        roseCtx.sepalMat.uniforms.uGrow.value = state.grow;
+
+        // Outside-in calyx sepal reflexing (peel downward during 0%–42% bloom)
+        const sepalOpen = Math.min(1, state.bloom / 0.42);
+        for (let i = 0; i < roseCtx.sepalPivots.length; i++) {
+          roseCtx.sepalPivots[i].mesh.rotation.x = 0.22 + sepalOpen * 1.48;
+        }
+
+        roseCtx.swarmMat.uniforms.uTime.value = elapsed;
+        roseCtx.swarmMat.uniforms.uAssemble.value = state.assemble;
+        roseCtx.driftMat.uniforms.uTime.value = elapsed;
+        roseCtx.driftMat.uniforms.uDrift.value = state.drift;
+
+        roseCtx.roseSnow.mat.uniforms.uTime.value = elapsed;
+        roseCtx.roseSnow.mat.uniforms.uOpacity.value = state.roseSnowOn ? 0.78 : 0.0;
+
+        // Gentle showcase rotation + aura billboard
+        roseCtx.roseGroup.rotation.y += dt * 0.14;
+        roseCtx.auraPlane.quaternion.copy(camera.quaternion);
+
+        // Live HUD readouts
+        dom.hudSentences.textContent = Math.round(state.sentencesShown).toLocaleString();
+        dom.hudBloom.textContent = `${Math.round(state.bloom * 100)}%`;
+      } else if (state.mode === 'garden' && gardenCtx) {
+        // Optional WASD gentle roaming on desktop
+        if (pressedKeys.size > 0) {
+          const moveSpeed = 7.5 * dt;
+          const fwd = new THREE.Vector3();
+          camera.getWorldDirection(fwd);
+          fwd.y = 0;
+          if (fwd.lengthSq() > 0.0001) fwd.normalize();
+          const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+          const delta = new THREE.Vector3();
+          if (pressedKeys.has('w')) delta.addScaledVector(fwd, moveSpeed);
+          if (pressedKeys.has('s')) delta.addScaledVector(fwd, -moveSpeed);
+          if (pressedKeys.has('d')) delta.addScaledVector(right, moveSpeed);
+          if (pressedKeys.has('a')) delta.addScaledVector(right, -moveSpeed);
+          camera.position.add(delta);
+          controls.target.add(delta);
+        }
+
+        // Prevent camera from dipping underground on hills
+        const minCamY = terrainHeight(camera.position.x, camera.position.z) + 1.25;
+        if (camera.position.y < minCamY) camera.position.y = minCamY;
+
+        updateGardenTimeline(dt, elapsed);
+      } else if (state.mode === 'lanterns' && lanternCtx) {
+        lanternCtx.lakeMat.uniforms.uTime.value = elapsed;
+        lanternCtx.ambMat.uniforms.uTime.value = elapsed;
+        lanternCtx.lanternSnow.mat.uniforms.uTime.value = elapsed;
+        lanternCtx.lanternSnow.mat.uniforms.uOpacity.value = state.lanternSnowOn ? 0.68 : 0.0;
+
+        for (let i = lanternCtx.releasedLanterns.length - 1; i >= 0; i--) {
+          const item = lanternCtx.releasedLanterns[i];
+          item.age += dt;
+          item.mesh.position.y += item.speed * dt;
+          item.mesh.position.x += Math.sin(elapsed * 0.8 + item.seed) * 0.22 * dt;
+          item.mesh.position.z -= 0.25 * dt;
+          item.mesh.rotation.y += 0.22 * dt;
+          if (item.age > 45) {
+            lanternScene.remove(item.mesh);
+            lanternCtx.releasedLanterns.splice(i, 1);
+          }
+        }
+      }
+
+      controls.update();
+      composer.render();
+    }
+
+    function initApp() {
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance', stencil: false });
+      } catch (err) {
+        dom.loader.classList.add('hidden');
+        dom.fallback.classList.remove('hidden');
+        return;
+      }
+
+      renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
+      renderer.setPixelRatio(getEffectivePixelRatio());
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      dom.container.appendChild(renderer.domElement);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 320);
+
+      roseScene = new THREE.Scene();
+      roseScene.background = new THREE.Color('#000000');
+
+      gardenScene = new THREE.Scene();
+      lanternScene = new THREE.Scene();
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.rotateSpeed = isMobile ? 0.78 : 1.0;
+      controls.zoomSpeed = isMobile ? 0.85 : 1.0;
+      controls.enablePan = false;
+      controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+      controls.minDistance = 1.6;
+      controls.maxDistance = 12.0;
+
+      composer = new EffectComposer(renderer);
+      renderPass = new RenderPass(roseScene, camera);
+      composer.addPass(renderPass);
+
+      const bw = isMobile ? Math.max(1, Math.floor(window.innerWidth * 0.5)) : window.innerWidth;
+      const bh = isMobile ? Math.max(1, Math.floor(window.innerHeight * 0.5)) : window.innerHeight;
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(bw, bh), isMobile ? 0.28 : 0.34, 0.52, 0.54);
+      composer.addPass(bloomPass);
+
+      roseCtx = buildVelvetRedRose();
+      bindUIEvents();
+      startOpeningCinema();
+
+      // Fade out loading screen cleanly
+      setTimeout(() => {
+        dom.loader.style.opacity = '0';
+        setTimeout(() => dom.loader.classList.add('hidden'), 650);
+      }, 380);
+
+      animate();
+    }
+
+    window.addEventListener('load', initApp);
+  </script>
+</body>
+</html>
